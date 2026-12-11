@@ -16,19 +16,23 @@ _This file contains critical rules and patterns that AI agents must follow when 
 
 ## Technology Stack & Versions
 
-- **SvelteKit** 2.50.2 + **Svelte** 5.51.0 (Runes mode)
-- **TypeScript** 5.9.3 — strict mode enabled
-- **Drizzle ORM** 0.45.1 + **better-sqlite3** 12.6.2 (synchronous)
-- **Vite** 7.3.1 + **vite-plugin-pwa** 1.2.0
-- **@sveltejs/adapter-node** 5.5.4 (Node.js SSR — never adapter-auto)
-- **jose** 6.2.1 (JWT HS256 signing/verification)
-- **argon2** 0.44.0 (Argon2id password hashing)
-- **chart.js** 4.5.1
-- **workbox-window** 7.4.0
-- **ESLint** 10.0.3 + **Prettier** 3.8.1 + eslint-plugin-svelte 3.15.2
-- **dotenv-cli** 11.0.0 (for local dev scripts with `.env.local`)
-- **tsx** 4.21.0 (for running TypeScript scripts directly)
-- **sharp** 0.34.5 (icon generation — dev only)
+- **Node.js** 26 LTS (Docker `node:26-alpine`; minimum 22.17 via `engines`)
+- **SvelteKit** 3.5.2 + **Svelte** 5.60.2 (Runes mode)
+- **TypeScript** 6.0.3 — strict mode enabled (TS 7 is not yet supported by
+  svelte-check / typescript-eslint)
+- **Drizzle ORM** 0.45.4 + **better-sqlite3** 13.2.0 (synchronous)
+- **Vite** 8.4.2 (Rolldown) + **vite-plugin-pwa** 2.0.0
+- **@sveltejs/adapter-node** 6.0.7 (Node.js SSR — never adapter-auto)
+- **jose** 6.3.1 (JWT HS256 signing/verification)
+- **argon2** 0.45.2 (Argon2id password hashing)
+- **chart.js** 4.6.3
+- **workbox-window** 7.4.1
+- **ESLint** 10.16.0 + **Prettier** 3.10.2 + eslint-plugin-svelte 3.24.1 +
+  prettier-plugin-svelte 4
+- **dotenv-cli** 11.1.0 (for local dev scripts with `.env.local`)
+- **tsx** 4.23.15 (for running TypeScript scripts directly)
+- **esbuild** 0.28 (compiles `scripts/create-user.ts` in the Dockerfile)
+- **sharp** 0.35.6 (icon generation — dev only)
 - No test framework is configured
 
 ## Critical Implementation Rules
@@ -44,8 +48,9 @@ _This file contains critical rules and patterns that AI agents must follow when 
   `$inferInsert` for DB row types. Never write manual interfaces for DB tables.
 - **`satisfies` for insert values** — use `satisfies NewHive` (etc.) on insert
   `.values({...})` calls to catch schema mismatches at compile time (see `hives.ts`).
-- **`$lib` alias** — use `$lib/...` for all imports from `src/lib/`. Never use
-  relative paths that cross the `src/lib` boundary.
+- **`#lib` alias** — use `#lib/...` for all imports from `src/lib/`. SvelteKit 3
+  removed `$lib`; `#lib` is a Node subpath import declared in `package.json`
+  `"imports"`. Never use relative paths that cross the `src/lib` boundary.
 - **Error handling in API routes** — use SvelteKit's `error(statusCode, { message })`
   helper, never `throw new Error(...)` directly in route files.
 - **No top-level `await` in route files** — SvelteKit server files are synchronous
@@ -55,7 +60,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 
 **Svelte 5 Runes (enforced for all app code):**
 - **Always use Runes syntax** — `$props()`, `$state()`, `$derived()`, `$effect()`.
-  `runes: true` is set in `svelte.config.js` via `dynamicCompileOptions` for all
+  `runes: true` is set in the `sveltekit()` plugin in `vite.config.ts` via `dynamicCompileOptions` for all
   non-`node_modules` files. Legacy `export let`, `$:` reactive statements, and
   `svelte/store` writables are forbidden in `.svelte` files.
 - **Props declaration** — `let { data }: { data: PageData } = $props();`
@@ -72,7 +77,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
   layout `load`. SvelteKit runs layout and page `load` functions **in parallel**, and
   form actions run **before** any `load`, so `locals.user` is frequently `undefined`
   and dereferencing it throws a 500. When a route needs the current user, call
-  `await getSessionUser(cookies)` from `$lib/server/auth.js` directly (see
+  `await getSessionUser(cookies)` from `#lib/server/auth.js` directly (see
   `src/routes/settings/+page.server.ts` and `src/routes/login/+page.server.ts`).
   Adding a `handle` hook to populate `locals` centrally would make the original
   rule safe — until then, read the cookie.
@@ -80,7 +85,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
   explicitly checks `url.pathname` before running auth. New public routes must be
   added to that check.
 - **DB query helpers only in routes** — routes import from
-  `$lib/server/db/queries/*.ts`. Never write Drizzle calls directly in route files.
+  `#lib/server/db/queries/*.ts`. Never write Drizzle calls directly in route files.
 - **`use:enhance` for forms** — all `<form method="POST">` elements use
   `use:enhance` from `$app/forms` for progressive enhancement (no full-page reload).
 
@@ -90,7 +95,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
   strings or Date objects in the database.
 - **Date formatting via utility** — always use `formatDate()`, `formatDateTime()`,
   `toDatetimeLocal()`, `fromDatetimeLocal()` from
-  `$lib/client/utils/date.ts`. Never inline `Intl.DateTimeFormat` in components.
+  `#lib/client/utils/date.ts`. Never inline `Intl.DateTimeFormat` in components.
 
 **DB Layer:**
 - **`better-sqlite3` is synchronous by design** — all query helper functions return
@@ -209,13 +214,23 @@ _This file contains critical rules and patterns that AI agents must follow when 
 
 **Anti-Patterns to Avoid:**
 - **Never write Drizzle calls in route files** — always go through
-  `$lib/server/db/queries/*.ts`. This is the single most important architecture rule.
+  `#lib/server/db/queries/*.ts`. This is the single most important architecture rule.
 - **Never use `async`/`await` on DB query functions** — `better-sqlite3` is
   synchronous. Adding async wrappers breaks nothing silently but is wrong and
   misleading.
 - **Never use Svelte legacy syntax** — no `export let`, no `$:`, no
   `writable()`/`readable()` from `svelte/store` in `.svelte` files. Runes only.
 - **Never use `adapter-auto`** — `adapter-node` is set explicitly. Do not change it.
+- **No `svelte.config.js`** — SvelteKit 3 reads its config (adapter, preprocess,
+  compiler options) from the `sveltekit({...})` plugin in `vite.config.ts` and
+  fails the build if a `svelte.config.js` exists.
+- **SvelteKit 3 module names** — `$app/env` (not `$app/environment`),
+  `$app/state` (not `$app/stores`); `goto()` takes `replace` / `reset: false`
+  (not `replaceState` / `keepFocus` / `noScroll`).
+- **PWA plugin is client-only** — `vite.config.ts` wraps `VitePWA` in
+  `clientOnlyPWA()` and sets `outDir: '.svelte-kit/output/client'`. Without both,
+  Vite 8's multi-environment build emits an empty service worker. After touching
+  the PWA config, check the build log says `precache ~95 entries`, not `0`.
 - **Never hardcode color values** — use CSS custom properties (see Style Rules).
 - **Never store millisecond timestamps** — all DB timestamps are Unix epoch
   *seconds*. Using `Date.now()` without `Math.floor(/ 1000)` is a silent bug.
@@ -243,13 +258,14 @@ _This file contains critical rules and patterns that AI agents must follow when 
   `.onConflictDoNothing()`. Client generates `crypto.randomUUID()` once on form
   mount (not on every submit). For stings this only guards against double
   submits — there is no offline queue for them.
-- **`invalidateAll()` after sync** — after offline entries sync, call
-  `invalidateAll()` from `$app/navigation` to refresh SvelteKit page data.
+- **`refreshAll()` after sync** — after offline entries sync, call
+  `refreshAll()` from `$app/navigation` to refresh SvelteKit page data
+  (`invalidateAll()` is deprecated in SvelteKit 3).
 
 **Security:**
 - **Auth cookie is `httpOnly`, `sameSite: lax`, `secure: !dev`** — never set the
   session cookie directly in page files. Always use `setSessionCookie()` /
-  `clearSessionCookie()` from `$lib/server/auth.ts`.
+  `clearSessionCookie()` from `#lib/server/auth.ts`.
 - **Never reveal which credential is wrong** — login errors must always say
   "Invalid username or password" (not "user not found" vs "wrong password").
 - **JWT secret must be set** — `getJwtSecret()` throws if `JWT_SECRET` is unset.

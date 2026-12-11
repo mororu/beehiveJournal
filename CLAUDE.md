@@ -16,7 +16,7 @@ read it before non-trivial changes. The essentials are summarised below.
 
 ## Stack
 
-SvelteKit 2 + Svelte 5 (runes) · TypeScript strict · Drizzle ORM + better-sqlite3 · `adapter-node` ·
+Node 26 · SvelteKit 3 + Svelte 5 (runes) · Vite 8 · TypeScript 6 strict · Drizzle ORM + better-sqlite3 · `adapter-node` ·
 `vite-plugin-pwa` · jose (JWT) · argon2 · Chart.js · Open-Meteo for weather. npm is the package manager.
 
 ## Commands
@@ -60,11 +60,12 @@ docs/runbook.md                    # deploy / update / restore procedures
 
 ## Rules that matter most
 
-- **No Drizzle in routes.** Routes call helpers in `$lib/server/db/queries/*.ts`.
+- **No Drizzle in routes.** Routes call helpers in `#lib/server/db/queries/*.ts`.
 - **DB helpers are synchronous** (better-sqlite3). Never make them `async`.
 - **Timestamps are Unix epoch _seconds_** — `Math.floor(Date.now() / 1000)`. Date-only fields
   (harvests, sales, diary) are stored as local noon of the chosen day.
-- **Imports of local TS files use the `.js` extension**; use `$lib/...` for anything in `src/lib`.
+- **Imports of local TS files use the `.js` extension**; use `#lib/...` for anything in `src/lib`
+  (SvelteKit 3 removed `$lib`; `#lib` is declared in `package.json` `"imports"`).
 - **Svelte 5 runes only** — `$props()`, `$state()`, `$derived()`, `$effect()`. No `export let`,
   `$:`, or `svelte/store` in components. Props: `let { data }: { data: PageData } = $props();`
 - **Form actions only in `+page.server.ts`, JSON handlers only in `+server.ts`.** Forms use `use:enhance`.
@@ -79,12 +80,16 @@ docs/runbook.md                    # deploy / update / restore procedures
   snapshot. Migrations are append-only; no `PRAGMA`s in them.
 - **Offline sync:** inspections and harvests are queued in IndexedDB and POSTed by
   `sync.ts`; server inserts dedupe on a client-generated `clientId` (UUID created once per form
-  mount) with `onConflictDoNothing()`. Call `invalidateAll()` after syncing.
+  mount) with `onConflictDoNothing()`. Call `refreshAll()` after syncing.
 - **Photos** are BLOBs in SQLite (`inspection_photos`), served by `/api/photos/[photoId]`, max 5 per
   inspection. Upload size limit is set in **two places that must change together**:
   `BODY_SIZE_LIMIT` in `docker-compose.yml` and `client_max_body_size` in `nginx/conf.d/app.conf`.
 - **Keep FK behaviour:** sting incidents use `SET NULL` on hive delete (survive deletion).
 - Never switch to `adapter-auto`.
+- **SvelteKit 3 config lives in `vite.config.ts`** (`sveltekit({...})`); a `svelte.config.js`
+  breaks the build. Use `$app/env` and `$app/state` (`$app/environment`/`$app/stores` are gone).
+- **PWA:** `vite-plugin-pwa` is wrapped in `clientOnlyPWA()` with an explicit `outDir` — needed under
+  Vite 8 or the service worker precaches nothing. The build log should show `precache ~95 entries`.
 
 ## Deployment
 
