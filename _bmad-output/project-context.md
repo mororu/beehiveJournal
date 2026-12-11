@@ -242,7 +242,18 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **PWA plugin is client-only** — `vite.config.ts` wraps `VitePWA` in
   `clientOnlyPWA()` and sets `outDir: '.svelte-kit/output/client'`. Without both,
   Vite 8's multi-environment build emits an empty service worker. After touching
-  the PWA config, check the build log says `precache ~95 entries`, not `0`.
+  the PWA config, check the build log says `precache ~94 entries`, not `0`.
+- **The service worker is registered by the root layout** — vite-plugin-pwa can
+  only inject `registerSW.js` via `transformIndexHtml`, which SvelteKit never
+  runs, so `injectRegister: false` is set and `src/routes/+layout.svelte` calls
+  `navigator.serviceWorker.register('/sw.js')` (skipped in dev). Don't remove it.
+- **What works offline** — pages are server-rendered, so there is no static HTML
+  shell and `navigateFallback` stays `null`. The `pages-cache` runtime rule
+  (NetworkFirst, 5s timeout, 30 entries, 7 days) keeps the last HTML of each page
+  visited online; an offline reload shows that snapshot (data as of the last
+  online visit) and hydrates from the precached JS. A page never opened online
+  fails offline with the browser's error page. To record an inspection offline,
+  open the hive's `/hives/[id]/inspect` page once while online.
 - **Never hardcode color values** — use CSS custom properties (see Style Rules).
 - **Never store millisecond timestamps** — all DB timestamps are Unix epoch
   *seconds*. Using `Date.now()` without `Math.floor(/ 1000)` is a silent bug.

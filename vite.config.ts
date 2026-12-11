@@ -47,6 +47,10 @@ export default defineConfig(({ mode }) => {
 				// Story 7.2: Service worker registers and updates automatically
 				registerType: 'autoUpdate',
 
+				// The plugin can only inject registerSW.js through transformIndexHtml, which
+				// SvelteKit never runs. src/routes/+layout.svelte registers /sw.js instead.
+				injectRegister: false,
+
 				// The plugin reads the root build.outDir (./dist under Vite 8), not the client
 				// environment's. Point it at SvelteKit's client output; adapter-node copies
 				// that folder to build/client.
@@ -62,6 +66,26 @@ export default defineConfig(({ mode }) => {
 
 					// Story 7.2 AC5: NetworkFirst for API data endpoints (5s timeout, 24h cache)
 					runtimeCaching: [
+						// Story 7.2 AC4: pages are server-rendered, so there is no static HTML shell
+						// to precache. Instead keep the last HTML of each page visited online: an
+						// offline reload then shows that page with the data it had at the time and
+						// hydrates from the precached JS. Pages never opened online fail offline as
+						// usual. Redirects (e.g. to /login) are opaque to the worker and not cached.
+						{
+							urlPattern: ({ request }) => request.mode === 'navigate',
+							handler: 'NetworkFirst',
+							options: {
+								cacheName: 'pages-cache',
+								networkTimeoutSeconds: 5,
+								expiration: {
+									maxEntries: 30,
+									maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
+								},
+								cacheableResponse: {
+									statuses: [200],
+								},
+							},
+						},
 						{
 							urlPattern: /^https?:\/\/.*\/api\/hives(\/.*\/inspections)?$/,
 							handler: 'NetworkFirst',
@@ -84,7 +108,9 @@ export default defineConfig(({ mode }) => {
 						},
 					],
 
-					// Don't precache server-side SvelteKit route handlers
+					// No SPA fallback: adapter-node emits no index.html to fall back to, and
+					// serving one HTML for every URL would break SSR. Navigations are handled by
+					// the 'pages-cache' rule above instead.
 					navigateFallback: null,
 				},
 
