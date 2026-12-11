@@ -2,15 +2,12 @@
 
 import { fail, redirect } from '@sveltejs/kit';
 import { getUserById, updateUserPassword } from '#lib/server/db/queries/users.js';
-import { getSessionUser } from '#lib/server/auth.js';
+import { deleteUserSessions } from '#lib/server/db/queries/sessions.js';
 import { hashPassword, verifyPassword, validatePassword } from '#lib/server/password.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
-// Note: this route reads the session from the cookie directly. That predates
-// src/hooks.server.ts; `locals.user` is now set by the hook and would work too.
-
-export const load: PageServerLoad = async ({ cookies }) => {
-	const session = await getSessionUser(cookies);
+export const load: PageServerLoad = async ({ locals }) => {
+	const session = locals.user;
 	if (!session) redirect(302, '/login');
 
 	return { username: session.username };
@@ -23,8 +20,8 @@ export const actions: Actions = {
 	 * Requires the current password — this prevents someone with access to an
 	 * unlocked, already-logged-in device from silently taking over the account.
 	 */
-	changePassword: async ({ request, cookies }) => {
-		const session = await getSessionUser(cookies);
+	changePassword: async ({ request, locals }) => {
+		const session = locals.user;
 		if (!session) redirect(302, '/login');
 
 		const data = await request.formData();
@@ -64,12 +61,14 @@ export const actions: Actions = {
 		try {
 			const newHash = await hashPassword(newPassword);
 			updateUserPassword(session.userId, newHash);
+			// Log out every other device: a session that was stolen or left open
+			// elsewhere must not survive a password change. This device stays logged in.
+			deleteUserSessions(session.userId, session.sessionId);
 		} catch (err) {
 			console.error('[settings] Failed to change password:', err);
 			return fail(500, { error: 'Passwort konnte nicht geändert werden' });
 		}
 
-		// The JWT does not embed the password, so the current session stays valid.
 		return { success: true };
 	},
 };

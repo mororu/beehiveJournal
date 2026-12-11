@@ -2,8 +2,9 @@
 
 import { fail, redirect } from '@sveltejs/kit';
 import { getUserByUsername } from '#lib/server/db/queries/users.js';
-import { verifyPassword } from '#lib/server/password.js';
-import { signJWT, setSessionCookie, getSessionUser } from '#lib/server/auth.js';
+import { verifyAgainstDummyHash, verifyPassword } from '#lib/server/password.js';
+import { signJWT, setSessionCookie } from '#lib/server/auth.js';
+import { createSession } from '#lib/server/db/queries/sessions.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 // ─── Load ─────────────────────────────────────────────────────────────────────
@@ -12,9 +13,8 @@ import type { Actions, PageServerLoad } from './$types.js';
  * Redirect already-authenticated users away from the login page.
  * If the user already has a valid session cookie, visiting /login is redundant.
  */
-export const load: PageServerLoad = async ({ cookies }) => {
-	const user = await getSessionUser(cookies);
-	if (user) {
+export const load: PageServerLoad = async ({ locals }) => {
+	if (locals.user) {
 		redirect(302, '/hives');
 	}
 	return {};
@@ -51,22 +51,22 @@ export const actions: Actions = {
 			// Query the users table for the given username
 			const user = getUserByUsername(username);
 
-			// User not found — return the same generic error as wrong password
-			// This prevents username enumeration
-			if (!user) {
-				return fail(400, { error: 'Ungültiger Benutzername oder Passwort' });
-			}
+			// Always run an Argon2 verification — against a dummy hash when the user does
+			// not exist — so unknown and known usernames take the same time and the
+			// response time does not reveal which usernames exist.
+			const passwordValid = user
+				? await verifyPassword(user.passwordHash, password)
+				: await verifyAgainstDummyHash(password);
 
-			// Verify password using argon2 — CPU-intensive by design
-			const passwordValid = await verifyPassword(user.passwordHash, password);
-
-			if (!passwordValid) {
+			// Same generic error for unknown user and wrong password (no enumeration)
+			if (!user || !passwordValid) {
 				return fail(400, { error: 'Ungültiger Benutzername oder Passwort' });
 			}
 
 			// Credentials valid — sign a JWT and set the session cookie
 			const token = await signJWT({
 				sub: user.id.toString(),
+				sid: createSession(user.id),
 				username: user.username,
 			});
 
