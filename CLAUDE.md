@@ -69,10 +69,12 @@ docs/runbook.md                    # deploy / update / restore procedures
 - **Svelte 5 runes only** — `$props()`, `$state()`, `$derived()`, `$effect()`. No `export let`,
   `$:`, or `svelte/store` in components. Props: `let { data }: { data: PageData } = $props();`
 - **Form actions only in `+page.server.ts`, JSON handlers only in `+server.ts`.** Forms use `use:enhance`.
-- **Auth:** the guard is in `src/routes/+layout.server.ts` (no `hooks.server.ts`). Do **not** rely
-  on `locals.user` in page loads or actions — call `await getSessionUser(cookies)` instead. New
-  public routes must be added to the layout's path check. Set/clear cookies only via `auth.ts`.
-  Login errors never reveal which credential was wrong.
+- **Auth:** the guard is `src/hooks.server.ts`: it sets `locals.user` for every request, returns
+  `401` JSON for unauthenticated `/api/...` calls and redirects everything else (pages, form
+  actions) to `/login`. `src/routes/+layout.server.ts` also redirects and refreshes the rolling
+  cookie. `locals.user` is safe to use in loads, actions and API handlers. New public routes must
+  be added to both `isPublicPath()` in the hook and the layout's path check. Set/clear cookies only
+  via `auth.ts`. Login errors never reveal which credential was wrong.
 - **Errors in routes:** `error(status, { message })` from SvelteKit, not `throw new Error`.
 - **Styling:** scoped `<style>` blocks, colours only via CSS custom properties (`--color-accent`,
   `--color-text`, …), mobile-first, `min-height: 44px` touch targets, content `max-width: 600px`.

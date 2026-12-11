@@ -69,20 +69,24 @@ _This file contains critical rules and patterns that AI agents must follow when 
 **SvelteKit Route Conventions:**
 - **Strict route file separation** — form actions go in `+page.server.ts` only;
   JSON API handlers go in `+server.ts` only. Never mix them.
-- **Auth guard is root-only** — `src/routes/+layout.server.ts` guards all routes
-  and redirects unauthenticated requests to `/login`. `locals.user` type is
+- **Auth guard lives in `src/hooks.server.ts`** — the `handle` hook runs before every
+  load, form action and `+server.ts` handler. It verifies the session cookie, sets
+  `event.locals.user`, answers unauthenticated `/api/...` requests with `401`
+  `{ message }`, and redirects every other unauthenticated request to `/login`
+  (this is what protects form actions — they run before any `load`, so a layout
+  guard alone does not cover them). `src/routes/+layout.server.ts` additionally
+  redirects and refreshes the rolling 30-day cookie on page loads. `locals.user` type is
   `{ userId: number; username: string } | null` as declared in `src/app.d.ts`.
-- **Do NOT rely on `locals.user` inside page loads or form actions** — there is no
-  `hooks.server.ts` in this project, so `locals.user` is only assigned by the root
-  layout `load`. SvelteKit runs layout and page `load` functions **in parallel**, and
-  form actions run **before** any `load`, so `locals.user` is frequently `undefined`
-  and dereferencing it throws a 500. When a route needs the current user, call
-  `await getSessionUser(cookies)` from `#lib/server/auth.js` directly (see
-  `src/routes/settings/+page.server.ts` and `src/routes/login/+page.server.ts`).
-  Adding a `handle` hook to populate `locals` centrally would make the original
-  rule safe — until then, read the cookie.
-- **`/login` and `/logout` are excluded from the guard** — the layout server
-  explicitly checks `url.pathname` before running auth. New public routes must be
+- **`locals.user` is reliable** in loads, actions and API handlers, because the hook
+  sets it before any of them run. On every non-public route it is non-null. Existing
+  routes that call `await getSessionUser(cookies)` directly (`settings`, `login`)
+  still work; either way is fine.
+- **API handlers need no own auth check** — the hook rejects unauthenticated `/api`
+  requests. Clients (e.g. the offline `sync.ts`) must treat `401` as "keep the entry
+  and retry later", never as "drop it".
+- **`/login` and `/logout` are public** — both `isPublicPath()` in
+  `src/hooks.server.ts` and the layout server's `url.pathname` check exclude them.
+  New public routes must be
   added to that check.
 - **DB query helpers only in routes** — routes import from
   `#lib/server/db/queries/*.ts`. Never write Drizzle calls directly in route files.
