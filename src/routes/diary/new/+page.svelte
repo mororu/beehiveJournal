@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { toDateInput } from '$lib/client/utils/date.js';
+	import { toDateInput } from '#lib/client/utils/date.js';
 	import type { ActionData } from './$types.js';
 
 	let { form }: { form: ActionData } = $props();
@@ -103,8 +103,7 @@
 				maxlength="5000"
 				bind:value={body}
 				disabled={isSubmitting}
-				placeholder="Was ist heute passiert?"
-			></textarea>
+				placeholder="Was ist heute passiert?"></textarea>
 		</div>
 
 		<input type="hidden" name="lat" value={lat ?? ''} />

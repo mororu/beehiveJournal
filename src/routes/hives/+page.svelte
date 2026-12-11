@@ -1,5 +1,5 @@
 <script lang="ts">
-	import HiveCard from '$lib/components/HiveCard.svelte';
+	import HiveCard from '#lib/components/HiveCard.svelte';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();

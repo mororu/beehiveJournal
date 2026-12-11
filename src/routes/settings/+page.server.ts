@@ -1,9 +1,9 @@
 // src/routes/settings/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
-import { getUserById, updateUserPassword } from '$lib/server/db/queries/users.js';
-import { getSessionUser } from '$lib/server/auth.js';
-import { hashPassword, verifyPassword, validatePassword } from '$lib/server/password.js';
+import { getUserById, updateUserPassword } from '#lib/server/db/queries/users.js';
+import { getSessionUser } from '#lib/server/auth.js';
+import { hashPassword, verifyPassword, validatePassword } from '#lib/server/password.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 // Note: we read the session from the cookie directly rather than relying on

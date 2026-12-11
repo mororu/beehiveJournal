@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatDate } from '$lib/client/utils/date.js';
-	import type { DiaryEntry } from '$lib/server/db/schema.js';
+	import { formatDate } from '#lib/client/utils/date.js';
+	import type { DiaryEntry } from '#lib/server/db/schema.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();

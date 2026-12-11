@@ -7,7 +7,7 @@
 // Route: GET /api/photos/[photoId]
 
 import { error } from '@sveltejs/kit';
-import { getPhotoById } from '$lib/server/db/queries/photos.js';
+import { getPhotoById } from '#lib/server/db/queries/photos.js';
 import type { RequestHandler } from './$types.js';
 
 export const GET: RequestHandler = ({ params }) => {

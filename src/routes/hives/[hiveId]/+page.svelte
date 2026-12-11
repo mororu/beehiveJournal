@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
-	import HealthBadge from '$lib/components/HealthBadge.svelte';
-	import { formatDate } from '$lib/client/utils/date.js';
+	import HealthBadge from '#lib/components/HealthBadge.svelte';
+	import { formatDate } from '#lib/client/utils/date.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
@@ -200,7 +200,7 @@
 	<!-- ── Timeline tab (Story 5.2) ───────────────────────────────────────── -->
 	{#if activeTab === 'timeline'}
 		{#if browser}
-			{#await import('$lib/components/HealthChart.svelte') then { default: HealthChart }}
+			{#await import('#lib/components/HealthChart.svelte') then { default: HealthChart }}
 				<HealthChart
 					inspections={filteredInspections}
 					hiveId={data.hive.id}

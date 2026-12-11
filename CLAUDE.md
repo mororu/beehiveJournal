@@ -1,38 +1,110 @@
-## Project Configuration
-
-- **Language**: TypeScript
-- **Package Manager**: npm
-- **Add-ons**: none
-
----
-
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code when working in this repository.
 
-## Project Status
+## Project
 
-This repository is in the planning/design phase. No application code exists yet. The project is named **beehiveJournal** and is being developed using the BMAD (Business Management & Agile Development) framework for AI-assisted product development.
+**beehiveJournal** — a self-hosted PWA for a hobby beekeeper (single user, Manuel): hives,
+inspections (with photos + weather), todos, honey harvests, honey sales, diary, sting log, and
+statistics. Production runs at `beeard.ch` (Infomaniak VPS, Docker Compose).
 
-## Repository Structure
+**The UI is German.** All user-facing text (labels, buttons, errors, empty states, titles) must be
+German. Code, comments, and commits are English.
 
-- `_bmad/` — BMAD framework installation (v6.0.4). Contains agents, workflows, and tasks for product development orchestration. Do not modify unless working on BMAD configuration.
-- `_bmad-output/` — Generated output from BMAD workflows (PRDs, architecture docs, stories, etc.). Files here are produced by BMAD agents.
-- `docs/` — Project documentation (currently empty, intended for project docs).
+The full rule set for AI agents lives in [`_bmad-output/project-context.md`](_bmad-output/project-context.md) —
+read it before non-trivial changes. The essentials are summarised below.
 
-## BMAD Configuration
+## Stack
 
-- Config: `_bmad/core/config.yaml`
-- User: Manuel
-- Output language: English
-- Output folder: `_bmad-output/`
+Node 26 · SvelteKit 3 + Svelte 5 (runes) · Vite 8 · TypeScript 6 strict · Drizzle ORM + better-sqlite3 · `adapter-node` ·
+`vite-plugin-pwa` · jose (JWT) · argon2 · Chart.js · Open-Meteo for weather. npm is the package manager.
 
-## BMAD Workflow
+## Commands
 
-The BMAD framework drives the development lifecycle. Use slash commands (available as skills) to invoke BMAD agents:
+```sh
+npm run dev              # dev server, http://localhost:5173 (service worker disabled)
+npm run build            # production build → build/
+npm run preview          # needed to test PWA / service worker / offline
+npm run check            # svelte-check (types)
+npm run lint             # prettier --check + eslint
+npm run format           # prettier --write
+npm run db:generate      # generate a migration after editing schema.ts
+npm run db:migrate       # apply migrations (also auto-applied on server start)
+npm run db:studio        # Drizzle Studio
+npm run create-user -- <user> <pass>
+npm run reset-password -- <user> <newpass>
+```
 
-- `/bmad-agent-bmad-master` — Main orchestrator; start here for guidance
-- `/bmad-help` — Get advice on what to do next
-- `/bmad-bmm-create-product-brief` → `/bmad-bmm-create-prd` → `/bmad-bmm-create-architecture` → `/bmad-bmm-create-epics-and-stories` → `/bmad-bmm-sprint-planning` → `/bmad-bmm-dev-story`
+Local setup: `cp .env.example .env.local`, set `DATABASE_PATH` (e.g. `./data/dev.sqlite`) and
+`JWT_SECRET`, `mkdir -p data`. Both env vars fail fast at module load if missing.
 
-All BMAD output (PRDs, architecture docs, stories) goes to `_bmad-output/`.
+**There is no test framework.** Definition of done: `npm run build`, `npm run lint` and
+`npm run check` pass, plus manual verification in the browser at a 375px mobile viewport.
+
+## Layout
+
+```
+src/lib/server/db/schema.ts        # all tables — source of truth for types ($inferSelect/$inferInsert)
+src/lib/server/db/queries/*.ts     # ALL Drizzle calls live here, one file per domain
+src/lib/server/db/migrations/      # drizzle-kit output, auto-applied in db/index.ts
+src/lib/server/auth.ts             # JWT + session cookie helpers
+src/lib/server/password.ts         # argon2 params + password policy (no $app/* imports — used by CLI scripts)
+src/lib/server/weather.ts          # Open-Meteo integration
+src/lib/client/offline/            # IndexedDB outbox (raw API) + background sync
+src/lib/client/utils/date.ts       # the only place for date formatting/conversion
+src/lib/components/                # PascalCase Svelte components
+src/routes/                        # pages (+page.server.ts form actions) and api/ (+server.ts JSON)
+scripts/                           # create-user, reset-password, backup.sh
+docs/runbook.md                    # deploy / update / restore procedures
+```
+
+## Rules that matter most
+
+- **No Drizzle in routes.** Routes call helpers in `#lib/server/db/queries/*.ts`.
+- **DB helpers are synchronous** (better-sqlite3). Never make them `async`.
+- **Timestamps are Unix epoch _seconds_** — `Math.floor(Date.now() / 1000)`. Date-only fields
+  (harvests, sales, diary) are stored as local noon of the chosen day.
+- **Imports of local TS files use the `.js` extension**; use `#lib/...` for anything in `src/lib`
+  (SvelteKit 3 removed `$lib`; `#lib` is declared in `package.json` `"imports"`).
+- **Svelte 5 runes only** — `$props()`, `$state()`, `$derived()`, `$effect()`. No `export let`,
+  `$:`, or `svelte/store` in components. Props: `let { data }: { data: PageData } = $props();`
+- **Form actions only in `+page.server.ts`, JSON handlers only in `+server.ts`.** Forms use `use:enhance`.
+- **Auth:** the guard is in `src/routes/+layout.server.ts` (no `hooks.server.ts`). Do **not** rely
+  on `locals.user` in page loads or actions — call `await getSessionUser(cookies)` instead. New
+  public routes must be added to the layout's path check. Set/clear cookies only via `auth.ts`.
+  Login errors never reveal which credential was wrong.
+- **Errors in routes:** `error(status, { message })` from SvelteKit, not `throw new Error`.
+- **Styling:** scoped `<style>` blocks, colours only via CSS custom properties (`--color-accent`,
+  `--color-text`, …), mobile-first, `min-height: 44px` touch targets, content `max-width: 600px`.
+- **Schema changes:** edit `schema.ts` → `npm run db:generate` → commit the generated SQL and
+  snapshot. Migrations are append-only; no `PRAGMA`s in them.
+- **Offline sync:** inspections and harvests are queued in IndexedDB and POSTed by
+  `sync.ts`; server inserts dedupe on a client-generated `clientId` (UUID created once per form
+  mount) with `onConflictDoNothing()`. Call `refreshAll()` after syncing.
+- **Photos** are BLOBs in SQLite (`inspection_photos`), served by `/api/photos/[photoId]`, max 5 per
+  inspection. Upload size limit is set in **two places that must change together**:
+  `BODY_SIZE_LIMIT` in `docker-compose.yml` and `client_max_body_size` in `nginx/conf.d/app.conf`.
+- **Keep FK behaviour:** sting incidents use `SET NULL` on hive delete (survive deletion).
+- Never switch to `adapter-auto`.
+- **SvelteKit 3 config lives in `vite.config.ts`** (`sveltekit({...})`); a `svelte.config.js`
+  breaks the build. Use `$app/env` and `$app/state` (`$app/environment`/`$app/stores` are gone).
+- **PWA:** `vite-plugin-pwa` is wrapped in `clientOnlyPWA()` with an explicit `outDir` — needed under
+  Vite 8 or the service worker precaches nothing. The build log should show `precache ~95 entries`.
+
+## Deployment
+
+`docker-compose.yml` runs `app` (internal only), `nginx` (TLS, ports 80/443) and `certbot`. The DB
+lives in the `app-data` volume at `/data/db.sqlite`. Update: `git pull && docker compose build app
+&& docker compose up -d app`. Backups: `scripts/backup.sh` via host cron. Keep `docs/runbook.md`
+current when deployment changes.
+
+## Workflow
+
+- Conventional commits: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:` (optional scope, e.g.
+  `feat(stats): …`). Releases: `chore(release): vX.Y.Z` + version bump in `package.json`.
+- Features are planned with **BMAD** (`_bmad/`, do not edit). Planning docs are in
+  `_bmad-output/planning-artifacts/`; each feature has a tech spec in
+  `_bmad-output/implementation-artifacts/tech-spec-*.md`. BMAD agents/workflows are exposed as
+  slash commands in `.claude/commands/` (e.g. `/bmad-help`, `/bmad-bmm-quick-spec`,
+  `/bmad-bmm-quick-dev`).
+- When a new convention emerges, update `_bmad-output/project-context.md` too.

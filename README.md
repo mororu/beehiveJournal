@@ -6,7 +6,7 @@ A self-hosted Progressive Web App for hobbyist beekeepers to log hive inspection
 
 ### Prerequisites
 
-- Node.js 20 LTS (`node --version` → `v20.x.x`)
+- Node.js 26 LTS (22.17+ works; `node --version` → `v26.x.x`)
 - Docker + Docker Compose v2 (`docker compose version`)
 - Git
 

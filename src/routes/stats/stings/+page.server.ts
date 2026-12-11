@@ -1,7 +1,7 @@
 // src/routes/stats/stings/+page.server.ts
 
 import { error } from '@sveltejs/kit';
-import { getStingStats, getStingYears, currentStatsYear } from '$lib/server/db/queries/stings.js';
+import { getStingStats, getStingYears, currentStatsYear } from '#lib/server/db/queries/stings.js';
 import type { PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ url }) => {

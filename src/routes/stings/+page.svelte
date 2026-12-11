@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
-	import { formatDate } from '$lib/client/utils/date.js';
+	import { formatDate } from '#lib/client/utils/date.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
@@ -105,9 +105,9 @@
 							{#if sting.hiveName}
 								<span class="sting-card__hive">{sting.hiveName}</span>
 							{:else}
-								<span class="sting-card__hive sting-card__hive--unknown"
-									>Unbekannter Bienenstock</span
-								>
+								<span class="sting-card__hive sting-card__hive--unknown">
+									Unbekannter Bienenstock
+								</span>
 							{/if}
 						</div>
 						<button

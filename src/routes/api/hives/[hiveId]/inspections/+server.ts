@@ -3,12 +3,12 @@
 // POST /api/hives/:id/inspections  — create a new inspection (idempotent via clientId)
 
 import { json, error } from '@sveltejs/kit';
-import { getHiveById } from '$lib/server/db/queries/hives.js';
+import { getHiveById } from '#lib/server/db/queries/hives.js';
 import {
 	getInspectionsByHiveId,
 	getInspectionByClientId,
 	createInspection,
-} from '$lib/server/db/queries/inspections.js';
+} from '#lib/server/db/queries/inspections.js';
 import type { RequestHandler } from './$types.js';
 
 const VALID_QUEEN_STATUSES = ['seen', 'not_seen', 'cells_present'] as const;

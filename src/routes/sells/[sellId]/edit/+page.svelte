@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import { toDateInput } from '$lib/client/utils/date.js';
+	import { refreshAll } from '$app/navigation';
+	import { toDateInput } from '#lib/client/utils/date.js';
 	import type { ActionData, PageData } from './$types.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -72,7 +72,7 @@
 			isSubmitting = true;
 			return async ({ result, update }) => {
 				if (result.type === 'redirect') {
-					await invalidateAll();
+					await refreshAll();
 				}
 				await update();
 				isSubmitting = false;
@@ -219,8 +219,7 @@
 				rows="3"
 				maxlength="2000"
 				bind:value={notes}
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<div class="form-actions">

@@ -3,7 +3,7 @@
 // DELETE /api/stings/:id — delete a sting incident (returns 204)
 
 import { json, error } from '@sveltejs/kit';
-import { getStingById, deleteStingIncident } from '$lib/server/db/queries/stings.js';
+import { getStingById, deleteStingIncident } from '#lib/server/db/queries/stings.js';
 import type { RequestHandler } from './$types.js';
 
 function parseId(params: Record<string, string>): number {

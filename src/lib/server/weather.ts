@@ -3,8 +3,8 @@
 // plus a separate helper for the 30-day history. Both return null on any failure
 // (network, non-2xx, JSON shape) — callers set weatherUnavailable = true.
 
-import { toDateInput } from '$lib/client/utils/date.js';
-import { wmoDescription } from '$lib/utils/weather.js';
+import { toDateInput } from '#lib/client/utils/date.js';
+import { wmoDescription } from '#lib/utils/weather.js';
 
 export type WeatherHistoryDay = {
 	date: string; // "YYYY-MM-DD" local

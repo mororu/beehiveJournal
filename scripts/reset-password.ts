@@ -94,8 +94,7 @@ if (!tableCheck) {
 // ── The user must already exist ───────────────────────────────────────────────
 
 const existingUser = db.prepare('SELECT id FROM users WHERE username = ?').get(username) as
-	| { id: number }
-	| undefined;
+	{ id: number } | undefined;
 
 if (!existingUser) {
 	console.error(`Error: No user with username '${username}' exists.`);

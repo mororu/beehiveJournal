@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import { formatDate } from '$lib/client/utils/date.js';
+	import { refreshAll } from '$app/navigation';
+	import { formatDate } from '#lib/client/utils/date.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
@@ -38,7 +38,7 @@
 					isDeleting = true;
 					return async ({ update }) => {
 						await update();
-						await invalidateAll();
+						await refreshAll();
 						isDeleting = false;
 						deleteDialogOpen = false;
 					};

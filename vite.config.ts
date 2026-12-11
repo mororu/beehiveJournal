@@ -1,6 +1,24 @@
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig, loadEnv } from 'vite';
-import { VitePWA } from 'vite-plugin-pwa';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
+
+/**
+ * vite-plugin-pwa decides whether it is in the client build by reading the global
+ * `build.ssr` flag. Vite 8 / SvelteKit 3 build the client and server environments in
+ * one pass where that flag is never set, so the service worker was generated during the
+ * server build — before any client files existed — and precached nothing.
+ * Restricting the plugin's build step to the client environment restores the old
+ * behaviour (sw.js generated once, after the client bundle is written).
+ */
+function clientOnlyPWA(options: Partial<VitePWAOptions>): Plugin[] {
+	return VitePWA(options).map((plugin) =>
+		plugin.name === 'vite-plugin-pwa:build'
+			? { ...plugin, applyToEnvironment: (environment) => environment.name === 'client' }
+			: plugin
+	);
+}
 
 export default defineConfig(({ mode }) => {
 	// Inject .env.local vars into process.env so server-side code (e.g. db/index.ts)
@@ -10,10 +28,29 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [
-			sveltekit(),
-			VitePWA({
+			// SvelteKit 3: configuration lives here (svelte.config.js is no longer supported).
+			// The #lib import alias is declared in package.json "imports", not here.
+			sveltekit({
+				preprocess: vitePreprocess(),
+				adapter: adapter({
+					// Output directory for the Node.js build
+					out: 'build',
+					// Precompress static assets (gzip + brotli) for faster serving through Nginx
+					precompress: true,
+				}),
+				// Runes mode for all app code; dependencies keep their own setting.
+				// Passed through to vite-plugin-svelte.
+				dynamicCompileOptions: ({ filename }) =>
+					filename.includes('node_modules') ? undefined : { runes: true },
+			}),
+			clientOnlyPWA({
 				// Story 7.2: Service worker registers and updates automatically
 				registerType: 'autoUpdate',
+
+				// The plugin reads the root build.outDir (./dist under Vite 8), not the client
+				// environment's. Point it at SvelteKit's client output; adapter-node copies
+				// that folder to build/client.
+				outDir: '.svelte-kit/output/client',
 
 				// Point to the manifest we manage manually in static/
 				manifest: false,

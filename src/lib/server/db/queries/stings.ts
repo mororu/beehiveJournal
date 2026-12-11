@@ -109,7 +109,7 @@ export function deleteStingIncident(id: number): boolean {
 
 // ─── Statistics ───────────────────────────────────────────────────────────────
 //
-// UTC bucketing rationale lives in $lib/server/statsBuckets.ts
+// UTC bucketing rationale lives in #lib/server/statsBuckets.ts
 
 export interface StingMonthBucket {
 	key: string; // "YYYY-MM"

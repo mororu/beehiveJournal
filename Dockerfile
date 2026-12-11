@@ -4,7 +4,7 @@
 # The builder output is copied to the runner stage; the builder itself is
 # discarded, keeping the final image lean.
 # =============================================================================
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -36,7 +36,7 @@ RUN node_modules/.bin/esbuild scripts/create-user.ts \
 # Minimal production image. Only the compiled build output and production
 # dependencies are present. No source files. No devDependencies. No build tools.
 # =============================================================================
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 
 WORKDIR /app
 

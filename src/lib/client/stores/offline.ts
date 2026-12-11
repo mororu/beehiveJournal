@@ -6,7 +6,7 @@
 // navigator is not defined.
 
 import { writable } from 'svelte/store';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 function createOfflineStore() {
 	// Default to true (online). Server-side rendering has no navigator.
@@ -28,7 +28,7 @@ function createOfflineStore() {
  * Reactive store: `true` = online, `false` = offline.
  *
  * Usage in Svelte components:
- *   import { isOnline } from '$lib/client/stores/offline.js';
+ *   import { isOnline } from '#lib/client/stores/offline.js';
  *   {#if !$isOnline} <OfflineBanner /> {/if}
  */
 export const isOnline = createOfflineStore();

@@ -9,7 +9,7 @@ import {
 	createHive,
 	countActiveHives,
 	activeHiveWithNumberExists,
-} from '$lib/server/db/queries/hives.js';
+} from '#lib/server/db/queries/hives.js';
 import type { RequestHandler } from './$types.js';
 
 const MAX_ACTIVE_HIVES = 10;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import HealthBadge from '$lib/components/HealthBadge.svelte';
-	import { formatDateTime } from '$lib/client/utils/date.js';
+	import HealthBadge from '#lib/components/HealthBadge.svelte';
+	import { formatDateTime } from '#lib/client/utils/date.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();

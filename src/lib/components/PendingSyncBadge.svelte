@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { pendingSync } from '$lib/client/stores/pendingSync.js';
+	import { pendingSync } from '#lib/client/stores/pendingSync.js';
 </script>
 
 {#if $pendingSync > 0}

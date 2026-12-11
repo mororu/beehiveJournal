@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import type { Chart as ChartType } from 'chart.js';
-	import type { Inspection } from '$lib/server/db/schema.js';
+	import type { Inspection } from '#lib/server/db/schema.js';
 
 	interface Props {
 		inspections: Inspection[];

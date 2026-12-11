@@ -1,23 +1,19 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { formatChf, formatChfPerKg, formatKg } from '$lib/client/utils/number.js';
+	import { formatChf, formatChfPerKg, formatKg } from '#lib/client/utils/number.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
 
 	// Filters are URL-driven so a reload preserves the selection. All three params are
 	// always emitted, so a patched URL fully describes the view.
-	// keepFocus/noScroll: the <select> keeps focus and the page does not jump to the
+	// reset: false — the <select> keeps focus and the page does not jump to the
 	// top, so keyboard users can keep arrowing through the options.
 	function applyFilter(patch: { year?: string; lot?: string; gifts?: string }) {
 		const year = patch.year ?? (data.selectedYear === null ? 'all' : String(data.selectedYear));
 		const lot = patch.lot ?? (data.selectedLot === null ? 'all' : String(data.selectedLot));
 		const gifts = patch.gifts ?? data.selectedGifts;
-		goto(`/stats/sales?year=${year}&lot=${lot}&gifts=${gifts}`, {
-			replaceState: true,
-			keepFocus: true,
-			noScroll: true,
-		});
+		goto(`/stats/sales?year=${year}&lot=${lot}&gifts=${gifts}`, { replace: true, reset: false });
 	}
 
 	// A valid ?year= with no sales is not an error, but it has no option of its own —
@@ -138,23 +134,23 @@
 		<ul class="kpis">
 			<li class="kpi">
 				<span class="kpi__label">Verkauft</span>
-				<span class="kpi__value"
-					>{formatKg(data.stats.paidKg)}<span class="kpi__unit">kg</span></span
-				>
+				<span class="kpi__value">
+					{formatKg(data.stats.paidKg)}<span class="kpi__unit">kg</span>
+				</span>
 				<span class="kpi__sub">{data.stats.paidContainers} Gebinde</span>
 			</li>
 			<li class="kpi">
 				<span class="kpi__label">Verschenkt</span>
-				<span class="kpi__value"
-					>{formatKg(data.stats.giftKg)}<span class="kpi__unit">kg</span></span
-				>
+				<span class="kpi__value">
+					{formatKg(data.stats.giftKg)}<span class="kpi__unit">kg</span>
+				</span>
 				<span class="kpi__sub">{data.stats.giftContainers} Gebinde</span>
 			</li>
 			<li class="kpi">
 				<span class="kpi__label">Erlös</span>
-				<span class="kpi__value"
-					>{formatChf(data.stats.revenueChf)}<span class="kpi__unit">CHF</span></span
-				>
+				<span class="kpi__value">
+					{formatChf(data.stats.revenueChf)}<span class="kpi__unit">CHF</span>
+				</span>
 				<span class="kpi__sub">{data.stats.saleCount} Verkäufe</span>
 			</li>
 			<li class="kpi">
@@ -169,10 +165,10 @@
 			     component instance survives and keeps rendering the old bars. Keyed on the
 			     buckets ARRAY, not on the filter values: load() returns a fresh array on
 			     every run, so this remounts after a filter change AND after any other
-			     re-load (invalidateAll() from an offline sync), which a filter-value key
+			     re-load (refreshAll() from an offline sync), which a filter-value key
 			     would miss. -->
 			{#key data.stats.perMonth}
-				{#await import('$lib/components/HoneySalesPerMonthChart.svelte')}
+				{#await import('#lib/components/HoneySalesPerMonthChart.svelte')}
 					<!-- Reserves the chart's box so the card does not collapse for a frame
 					     on every filter change -->
 					<div class="chart-loading" aria-hidden="true"></div>

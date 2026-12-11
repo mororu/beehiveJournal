@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { isOnline } from '$lib/client/stores/offline.js';
+	import { isOnline } from '#lib/client/stores/offline.js';
 </script>
 
 {#if !$isOnline}

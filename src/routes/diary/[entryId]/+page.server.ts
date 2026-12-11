@@ -1,7 +1,7 @@
 // src/routes/diary/[entryId]/+page.server.ts
 
 import { error, redirect } from '@sveltejs/kit';
-import { getDiaryEntryById, deleteDiaryEntry } from '$lib/server/db/queries/diary.js';
+import { getDiaryEntryById, deleteDiaryEntry } from '#lib/server/db/queries/diary.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ params }) => {

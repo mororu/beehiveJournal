@@ -87,7 +87,7 @@ export function getHarvestById(id: number): HoneyHarvest | null {
  * Inserts a new honey harvest and returns the created row.
  * Returns undefined if a row with the same clientId already exists (offline dedup).
  * `lot` must be provided by the caller — always recomputed server-side from
- * `harvestedAt` via formatLot() (see $lib/client/utils/date.ts).
+ * `harvestedAt` via formatLot() (see #lib/client/utils/date.ts).
  */
 export function createHarvestEntry(data: {
 	harvestedAt: number;

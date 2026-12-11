@@ -1,8 +1,8 @@
 // src/routes/harvests/new/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
-import { createHarvestEntry } from '$lib/server/db/queries/honeyHarvests.js';
-import { fromDateInput, formatLot } from '$lib/client/utils/date.js';
+import { createHarvestEntry } from '#lib/server/db/queries/honeyHarvests.js';
+import { fromDateInput, formatLot } from '#lib/client/utils/date.js';
 import type { Actions } from './$types.js';
 
 export const actions: Actions = {

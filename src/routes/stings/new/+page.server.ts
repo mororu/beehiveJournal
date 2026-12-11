@@ -1,9 +1,9 @@
 // src/routes/stings/new/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
-import { getActiveHives, getArchivedHives } from '$lib/server/db/queries/hives.js';
-import { createStingIncident } from '$lib/server/db/queries/stings.js';
-import { fromDatetimeLocal } from '$lib/client/utils/date.js';
+import { getActiveHives, getArchivedHives } from '#lib/server/db/queries/hives.js';
+import { createStingIncident } from '#lib/server/db/queries/stings.js';
+import { fromDatetimeLocal } from '#lib/client/utils/date.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { isOnline } from '$lib/client/stores/offline.js';
-	import { addToOutbox } from '$lib/client/offline/db.js';
-	import { pendingSync } from '$lib/client/stores/pendingSync.js';
-	import { fromDatetimeLocal, toDatetimeLocal } from '$lib/client/utils/date.js';
-	import { wmoDescription } from '$lib/utils/weather.js';
-	import PhotoCapture from '$lib/components/PhotoCapture.svelte';
+	import { isOnline } from '#lib/client/stores/offline.js';
+	import { addToOutbox } from '#lib/client/offline/db.js';
+	import { pendingSync } from '#lib/client/stores/pendingSync.js';
+	import { fromDatetimeLocal, toDatetimeLocal } from '#lib/client/utils/date.js';
+	import { wmoDescription } from '#lib/utils/weather.js';
+	import PhotoCapture from '#lib/components/PhotoCapture.svelte';
 	import type { ActionData, PageData } from './$types.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -313,8 +313,7 @@
 				placeholder="z.B. Ruhig, gutes Brutnetz, Eier gesehen..."
 				maxlength="2000"
 				rows="3"
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<!-- ── Next Inspection Note ────────────────────────────────────────── -->
@@ -329,8 +328,7 @@
 				placeholder="z.B. Schwarmzellen prüfen, Honigraum aufsetzen..."
 				maxlength="1000"
 				rows="2"
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<!-- ── Weather ─────────────────────────────────────────────────────── -->

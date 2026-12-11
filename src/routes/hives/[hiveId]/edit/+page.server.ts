@@ -7,8 +7,8 @@ import {
 	deleteHive,
 	activeHiveWithNumberExists,
 	countActiveHives,
-} from '$lib/server/db/queries/hives.js';
-import { countInspectionsByHiveId } from '$lib/server/db/queries/inspections.js';
+} from '#lib/server/db/queries/hives.js';
+import { countInspectionsByHiveId } from '#lib/server/db/queries/inspections.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 const MAX_ACTIVE_HIVES = 10;

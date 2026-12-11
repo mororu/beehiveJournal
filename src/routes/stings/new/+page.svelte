@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { toDatetimeLocal } from '$lib/client/utils/date.js';
-	import BodyMap from '$lib/components/BodyMap.svelte';
+	import { toDatetimeLocal } from '#lib/client/utils/date.js';
+	import BodyMap from '#lib/components/BodyMap.svelte';
 	import type { ActionData, PageData } from './$types.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();

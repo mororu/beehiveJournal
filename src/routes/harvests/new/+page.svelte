@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
-	import { toDateInput, fromDateInput, formatLot } from '$lib/client/utils/date.js';
-	import { addToHarvestsOutbox } from '$lib/client/offline/db.js';
-	import { pendingSync } from '$lib/client/stores/pendingSync.js';
+	import { toDateInput, fromDateInput, formatLot } from '#lib/client/utils/date.js';
+	import { addToHarvestsOutbox } from '#lib/client/offline/db.js';
+	import { pendingSync } from '#lib/client/stores/pendingSync.js';
 	import type { ActionData } from './$types.js';
 
 	let { form }: { form: ActionData } = $props();

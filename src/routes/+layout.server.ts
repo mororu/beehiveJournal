@@ -1,7 +1,7 @@
 // src/routes/+layout.server.ts
 
 import { redirect } from '@sveltejs/kit';
-import { signJWT, getSessionUser, setSessionCookie } from '$lib/server/auth.js';
+import { signJWT, getSessionUser, setSessionCookie } from '#lib/server/auth.js';
 import type { LayoutServerLoad } from './$types.js';
 
 // ─── Auth Guard ───────────────────────────────────────────────────────────────

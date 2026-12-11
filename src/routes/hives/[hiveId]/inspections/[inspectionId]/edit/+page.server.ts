@@ -1,8 +1,8 @@
 // src/routes/hives/[hiveId]/inspections/[inspectionId]/edit/+page.server.ts
 
 import { error, fail, redirect } from '@sveltejs/kit';
-import { getHiveById } from '$lib/server/db/queries/hives.js';
-import { getInspectionById, updateInspection } from '$lib/server/db/queries/inspections.js';
+import { getHiveById } from '#lib/server/db/queries/hives.js';
+import { getInspectionById, updateInspection } from '#lib/server/db/queries/inspections.js';
 import {
 	getPhotoMetaByInspectionId,
 	countPhotosByInspectionId,
@@ -12,8 +12,8 @@ import {
 	MAX_PHOTOS_PER_INSPECTION,
 	MAX_PHOTO_BYTES,
 	ALLOWED_MIME_TYPES,
-} from '$lib/server/db/queries/photos.js';
-import { fromDatetimeLocal } from '$lib/client/utils/date.js';
+} from '#lib/server/db/queries/photos.js';
+import { fromDatetimeLocal } from '#lib/client/utils/date.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 const VALID_QUEEN_STATUSES = ['seen', 'not_seen', 'cells_present'] as const;

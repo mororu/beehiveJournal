@@ -6,7 +6,7 @@ import {
 	getStingById,
 	getHivesWithStings,
 	deleteStingIncident,
-} from '$lib/server/db/queries/stings.js';
+} from '#lib/server/db/queries/stings.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ url }) => {

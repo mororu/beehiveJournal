@@ -4,9 +4,9 @@
 		BODY_ZONE_TEXT_LABELS,
 		BODY_MAP_VIEWBOX,
 		splitCountsByZone,
-	} from '$lib/client/utils/bodyZones.js';
-	// import type is mandatory: a value import of $lib/server/* hard-fails on the client
-	import type { StingLocationCount } from '$lib/server/db/queries/stings.js';
+	} from '#lib/client/utils/bodyZones.js';
+	// import type is mandatory: a value import of #lib/server/* hard-fails on the client
+	import type { StingLocationCount } from '#lib/server/db/queries/stings.js';
 
 	interface Props {
 		byLocation: StingLocationCount[];
@@ -111,8 +111,10 @@
 					text-anchor="middle"
 					dominant-baseline="middle"
 					transform={lbl.rotate ? `rotate(${lbl.rotate}, ${lbl.x}, ${lbl.y})` : undefined}
-					pointer-events="none">{lbl.text}</text
+					pointer-events="none"
 				>
+					{lbl.text}
+				</text>
 			{/each}
 		</svg>
 

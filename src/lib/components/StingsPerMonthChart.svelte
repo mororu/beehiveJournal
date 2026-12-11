@@ -2,9 +2,9 @@
 	import { onMount, onDestroy } from 'svelte';
 	import type { Chart as ChartType } from 'chart.js';
 	// import type is mandatory: verbatimModuleSyntax would emit a value import and
-	// SvelteKit hard-fails any client-side import of $lib/server/*
-	import type { StingMonthBucket } from '$lib/server/db/queries/stings.js';
-	import { MONTH_NAMES_SHORT_DE } from '$lib/client/utils/date.js';
+	// SvelteKit hard-fails any client-side import of #lib/server/*
+	import type { StingMonthBucket } from '#lib/server/db/queries/stings.js';
+	import { MONTH_NAMES_SHORT_DE } from '#lib/client/utils/date.js';
 
 	interface Props {
 		buckets: StingMonthBucket[];

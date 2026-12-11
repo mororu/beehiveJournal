@@ -134,7 +134,7 @@ export function deleteHoneySale(id: number): boolean {
 
 // ─── Statistics ───────────────────────────────────────────────────────────────
 //
-// UTC bucketing rationale lives in $lib/server/statsBuckets.ts
+// UTC bucketing rationale lives in #lib/server/statsBuckets.ts
 
 export type GiftFilter = 'all' | 'exclude' | 'only';
 

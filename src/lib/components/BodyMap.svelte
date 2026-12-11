@@ -3,7 +3,7 @@
 		BODY_ZONES,
 		BODY_ZONE_TEXT_LABELS,
 		BODY_MAP_VIEWBOX,
-	} from '$lib/client/utils/bodyZones.js';
+	} from '#lib/client/utils/bodyZones.js';
 
 	let { value = $bindable('') }: { value: string } = $props();
 
@@ -67,8 +67,10 @@
 				text-anchor="middle"
 				dominant-baseline="middle"
 				transform={lbl.rotate ? `rotate(${lbl.rotate}, ${lbl.x}, ${lbl.y})` : undefined}
-				pointer-events="none">{lbl.text}</text
+				pointer-events="none"
 			>
+				{lbl.text}
+			</text>
 		{/each}
 	</svg>
 

@@ -97,7 +97,7 @@ export const stingIncidents = sqliteTable(
 // drawn from multiple hives, so per-hive contribution is intentionally not tracked.
 // See tech-spec-honey-harvest-drop-hive-add-lot.md for the design rationale.
 // `lot` is a display label recomputed server-side on every insert from `harvested_at`
-// as `L` + ddmmyyyy (see formatLot in $lib/client/utils/date.ts).
+// as `L` + ddmmyyyy (see formatLot in #lib/client/utils/date.ts).
 export const honeyHarvests = sqliteTable(
 	'honey_harvests',
 	{

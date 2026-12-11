@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { MONTH_NAMES_SHORT_DE } from '$lib/client/utils/date.js';
-	import StingBodyHeatmap from '$lib/components/StingBodyHeatmap.svelte';
+	import { MONTH_NAMES_SHORT_DE } from '#lib/client/utils/date.js';
+	import StingBodyHeatmap from '#lib/components/StingBodyHeatmap.svelte';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
 
 	// Year filter — drive via URL so page reload preserves the selection.
-	// keepFocus/noScroll: the <select> keeps focus and the page does not jump to
+	// reset: false — the <select> keeps focus and the page does not jump to
 	// the top, so keyboard users can keep arrowing through the options.
 	function applyYear(value: string) {
-		goto(`/stats/stings?year=${value}`, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(`/stats/stings?year=${value}`, { replace: true, reset: false });
 	}
 
 	/** "YYYY-MM" → "Mär" or "Mär 26". */
@@ -109,10 +109,10 @@
 			<!-- {#key} is load-bearing: the chart has no update path, so without it the
 			     component instance survives and keeps the old bars. Keyed on the buckets
 			     ARRAY, not on the year: load() returns a fresh array on every run, so this
-			     remounts on a year switch AND after invalidateAll(), which offline sting
+			     remounts on a year switch AND after refreshAll(), which offline sting
 			     sync calls (src/lib/client/offline/sync.ts) and a year key would miss. -->
 			{#key data.stats.perMonth}
-				{#await import('$lib/components/StingsPerMonthChart.svelte') then { default: StingsPerMonthChart }}
+				{#await import('#lib/components/StingsPerMonthChart.svelte') then { default: StingsPerMonthChart }}
 					<StingsPerMonthChart
 						buckets={data.stats.perMonth}
 						mode={data.selectedYear === null ? 'all' : 'year'}

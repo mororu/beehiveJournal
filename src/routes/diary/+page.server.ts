@@ -5,7 +5,7 @@ import {
 	getDiaryEntries,
 	getDiaryEntryById,
 	deleteDiaryEntry,
-} from '$lib/server/db/queries/diary.js';
+} from '#lib/server/db/queries/diary.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ url }) => {
