@@ -6,10 +6,8 @@ import { getSessionUser } from '#lib/server/auth.js';
 import { hashPassword, verifyPassword, validatePassword } from '#lib/server/password.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
-// Note: we read the session from the cookie directly rather than relying on
-// `locals.user`. The root layout guard sets `locals.user`, but layout and page
-// load functions run in parallel, and form actions run before any load at all —
-// so `locals.user` is not reliably populated here.
+// Note: this route reads the session from the cookie directly. That predates
+// src/hooks.server.ts; `locals.user` is now set by the hook and would work too.
 
 export const load: PageServerLoad = async ({ cookies }) => {
 	const session = await getSessionUser(cookies);
