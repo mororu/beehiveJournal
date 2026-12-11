@@ -98,8 +98,9 @@ _This file contains critical rules and patterns that AI agents must follow when 
   SQLite single-writer model means async provides no benefit for this single-user app.
 - **WAL mode + foreign keys** — enabled at startup in `src/lib/server/db/index.ts`.
   Do not add `PRAGMA` statements to migration files.
-- **Auto-migrate on startup** — `migrate()` is called in `db/index.ts`. New tables
-  require a new Drizzle migration file (`npm run db:generate`), never hand-edited.
+- **Auto-migrate on startup** — `migrate()` is called in `db/index.ts`. Schema
+  changes get a new migration via `npm run db:generate` (see Anti-Patterns for the
+  hand-written exception).
 - **Fail-fast env vars** — `DATABASE_PATH` and `JWT_SECRET` throw immediately at
   module load if unset. All new required env vars must follow this same pattern.
 
@@ -188,7 +189,9 @@ _This file contains critical rules and patterns that AI agents must follow when 
 
 **Production:**
 - **`docker compose up -d`** on the Infomaniak VPS (`beeard.ch`).
-- **Production compose** — `docker-compose.prod.yml` (separate from dev).
+- **Single compose file** — `docker-compose.yml` is the production configuration
+  (app + nginx + certbot). There is no separate dev compose file; local development
+  uses `npm run dev`.
 - **Nginx + Certbot** — TLS termination at Nginx; app container is never
   publicly exposed (no published ports on the `app` service).
 - **Backups** — `scripts/backup.sh` runs via cron on the VPS host at 02:00 daily.
@@ -216,8 +219,12 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Never hardcode color values** — use CSS custom properties (see Style Rules).
 - **Never store millisecond timestamps** — all DB timestamps are Unix epoch
   *seconds*. Using `Date.now()` without `Math.floor(/ 1000)` is a silent bug.
-- **Never hand-edit migration files** — always use `npm run db:generate` after
-  modifying `schema.ts`. Drizzle migrations are append-only.
+- **Generate migrations, don't hand-write them** — always use `npm run db:generate`
+  after modifying `schema.ts`. Migrations are append-only: never edit one that has
+  been applied anywhere. Exception: `0002`–`0004` were hand-written (no snapshot in
+  `migrations/meta/`). If drizzle-kit genuinely can't express a change, a
+  hand-written migration also needs its entry in `meta/_journal.json`, and
+  `schema.ts` must still match the result so the next generated snapshot is correct.
 
 **Photos & File Storage:**
 - **Photos are BLOBs in SQLite** — `inspection_photos.data` is a raw buffer.
@@ -228,9 +235,14 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **IndexedDB uses raw browser API** — no `idb` library. Follow the pattern in
   `src/lib/client/offline/db.ts` (Promise-wrapped callbacks, `db.close()` in
   `oncomplete`).
-- **`clientId` deduplication** — `inspections` and `sting_incidents` have a
-  `UNIQUE INDEX` on `client_id`. Server insert uses `.onConflictDoNothing()`.
-  Client generates `crypto.randomUUID()` once on form mount (not on every submit).
+- **Offline queue covers inspections and honey harvests only** — these two have
+  IndexedDB outbox stores in `src/lib/client/offline/db.ts` and are replayed by
+  `sync.ts`. Everything else (stings, sales, diary, todos, hives) needs a connection.
+- **`clientId` deduplication** — `inspections`, `sting_incidents` and
+  `honey_harvests` have a `UNIQUE INDEX` on `client_id`. Server insert uses
+  `.onConflictDoNothing()`. Client generates `crypto.randomUUID()` once on form
+  mount (not on every submit). For stings this only guards against double
+  submits — there is no offline queue for them.
 - **`invalidateAll()` after sync** — after offline entries sync, call
   `invalidateAll()` from `$app/navigation` to refresh SvelteKit page data.
 
@@ -249,8 +261,9 @@ _This file contains critical rules and patterns that AI agents must follow when 
   `activeHiveWithNumberExists()` which filters by `is_active = true`.
 - **Sting incidents survive hive deletion** — `hive_id` is `SET NULL` on hive
   delete (not cascade). Do not change this FK behaviour.
-- **`clientId` on sting incidents** — same offline dedup pattern as inspections;
-  `UNIQUE INDEX` on `client_id` in `sting_incidents` table.
+- **`clientId` on sting incidents** — same dedup pattern as inspections
+  (`UNIQUE INDEX` on `client_id`), but stings are not queued offline. Adding
+  offline support would mean a new outbox store in `db.ts` and a loop in `sync.ts`.
 
 ---
 
@@ -267,4 +280,4 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - Add new patterns here as they are established during extension work
 - Review after each major feature sprint for outdated rules
 
-_Last Updated: 2026-05-14_
+_Last Updated: 2026-12-11_
