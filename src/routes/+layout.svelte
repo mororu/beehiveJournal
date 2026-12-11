@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { browser, dev } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import favicon from '#lib/assets/favicon.svg';
@@ -45,6 +46,19 @@
 	// Story 7.5: register online + visibilitychange sync triggers once on mount
 	onMount(() => {
 		registerSyncTriggers();
+	});
+
+	// Story 7.2: register the Workbox service worker built by vite-plugin-pwa.
+	// The plugin cannot inject its own registerSW.js (SvelteKit never runs
+	// transformIndexHtml), so it is registered here. sw.js only exists in production
+	// builds (`npm run build` / `npm run preview`); in dev it is skipped.
+	// registerType 'autoUpdate' makes the worker skipWaiting + clientsClaim, so a new
+	// deploy takes over on the next page load without a prompt.
+	onMount(() => {
+		if (!browser || dev || !('serviceWorker' in navigator)) return;
+		navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err: unknown) => {
+			console.error('Service worker registration failed:', err);
+		});
 	});
 </script>
 
