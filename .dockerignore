@@ -1,0 +1,43 @@
+# .dockerignore
+#
+# Keeps secrets and local data out of the Docker build context. Without this file,
+# the Dockerfile's `COPY . .` copied .env (with the real JWT_SECRET on the server),
+# the SQLite database and .git into the builder stage, where they stayed in
+# Docker's build cache.
+#
+# The build needs: package.json, package-lock.json, .npmrc, src/, static/, scripts/,
+# vite.config.ts, tsconfig.json.
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+backups/
+
+# VCS and tooling
+.git
+.gitignore
+.claude
+.vscode
+.idea
+**/.DS_Store
+
+# Dependencies and build output (rebuilt inside the image)
+node_modules
+build
+.svelte-kit
+dist
+
+# Not needed to build or run the app
+_bmad
+_bmad-output
+commands
+docs
+nginx
+*.md
+*.log
