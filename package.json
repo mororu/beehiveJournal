@@ -51,5 +51,11 @@
 		"chart.js": "^4.5.1",
 		"drizzle-orm": "^0.45.1",
 		"jose": "^6.2.1"
+	},
+	"allowScripts": {
+		"better-sqlite3": true,
+		"argon2": true,
+		"esbuild": true,
+		"sharp": true
 	}
 }
