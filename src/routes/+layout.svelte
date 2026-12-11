@@ -7,6 +7,7 @@
 	import OfflineBanner from '#lib/components/OfflineBanner.svelte';
 	import PendingSyncBadge from '#lib/components/PendingSyncBadge.svelte';
 	import { registerSyncTriggers } from '#lib/client/offline/sync.js';
+	import { clearPrivateCaches } from '#lib/client/offline/caches.js';
 	import type { LayoutData } from './$types.js';
 
 	let { data, children }: { data: LayoutData; children: import('svelte').Snippet } = $props();
@@ -43,6 +44,12 @@
 		};
 	});
 
+	// Logout: drop cached pages and API data first, so they can't be read offline
+	// afterwards. Runs before the request, so it also works when logging out offline.
+	async function beforeLogout() {
+		await clearPrivateCaches();
+	}
+
 	// Story 7.5: register online + visibilitychange sync triggers once on mount
 	onMount(() => {
 		registerSyncTriggers();
@@ -52,8 +59,8 @@
 	// The plugin cannot inject its own registerSW.js (SvelteKit never runs
 	// transformIndexHtml), so it is registered here. sw.js only exists in production
 	// builds (`npm run build` / `npm run preview`); in dev it is skipped.
-	// registerType 'autoUpdate' makes the worker skipWaiting + clientsClaim, so a new
-	// deploy takes over on the next page load without a prompt.
+	// vite.config.ts sets skipWaiting + clientsClaim, so a new deploy's worker takes over
+	// without a prompt (the browser checks for an updated sw.js on navigation).
 	onMount(() => {
 		if (!browser || dev || !('serviceWorker' in navigator)) return;
 		navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err: unknown) => {
@@ -85,7 +92,7 @@
 		</div>
 		<div class="nav-right">
 			<a href="/settings" class="nav-username" title="Einstellungen">{data.user.username}</a>
-			<form method="POST" action="/logout" use:enhance>
+			<form method="POST" action="/logout" use:enhance={beforeLogout}>
 				<button class="logout-button" type="submit">Abmelden</button>
 			</form>
 		</div>
@@ -117,7 +124,7 @@
 			</div>
 			<div class="mobile-menu-footer">
 				<span class="mobile-username">{data.user.username}</span>
-				<form method="POST" action="/logout" use:enhance>
+				<form method="POST" action="/logout" use:enhance={beforeLogout}>
 					<button class="logout-button" type="submit">Abmelden</button>
 				</form>
 			</div>

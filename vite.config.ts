@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
+import { API_HIVES_CACHE, PAGES_CACHE } from './src/lib/pwaCacheNames.ts';
 
 /**
  * vite-plugin-pwa decides whether it is in the client build by reading the global
@@ -61,6 +62,14 @@ export default defineConfig(({ mode }) => {
 
 				// Story 7.2 AC3: precache the full app shell
 				workbox: {
+					// A new deploy's worker activates immediately and takes over open pages.
+					// The plugin only sets these itself when it injects its own registration
+					// script (injectRegister 'auto'); with injectRegister: false they must be
+					// explicit, or a new worker waits until every tab and the installed app are
+					// closed — on a phone that can be days, serving outdated offline files.
+					skipWaiting: true,
+					clientsClaim: true,
+
 					// Glob patterns matched against the Vite build output
 					globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
 
@@ -75,7 +84,7 @@ export default defineConfig(({ mode }) => {
 							urlPattern: ({ request }) => request.mode === 'navigate',
 							handler: 'NetworkFirst',
 							options: {
-								cacheName: 'pages-cache',
+								cacheName: PAGES_CACHE,
 								networkTimeoutSeconds: 5,
 								expiration: {
 									maxEntries: 30,
@@ -90,7 +99,7 @@ export default defineConfig(({ mode }) => {
 							urlPattern: /^https?:\/\/.*\/api\/hives(\/.*\/inspections)?$/,
 							handler: 'NetworkFirst',
 							options: {
-								cacheName: 'api-hives-cache',
+								cacheName: API_HIVES_CACHE,
 								networkTimeoutSeconds: 5,
 								expiration: {
 									maxEntries: 50,
