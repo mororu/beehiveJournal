@@ -5,8 +5,9 @@
 // Never set or clear the session cookie directly in page/layout files.
 
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
-import { dev } from '$app/env';
+import { building, dev } from '$app/env';
 import type { Cookies } from '@sveltejs/kit';
+import { getSessionWithUser } from '#lib/server/db/queries/sessions.js';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -15,36 +16,65 @@ const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 // ─── JWT Secret ──────────────────────────────────────────────────────────────
 
+/** HS256 keys shorter than this can be brute-forced offline from a single cookie. */
+const MIN_SECRET_LENGTH = 32;
+
+/** Placeholder values from .env.example / docs that must never be used as the real secret. */
+const PLACEHOLDER_SECRETS = new Set([
+	'replace-this-with-a-real-secret-minimum-32-chars',
+	'dev-only-not-secure-change-in-production',
+]);
+
 /**
  * Reads and validates the JWT_SECRET environment variable.
  *
- * Throws if the secret is missing — the server must never run without it.
+ * Throws if the secret is missing, shorter than 32 characters, or a known placeholder —
+ * the server must never run with a guessable signing key.
  * NEVER use a hardcoded fallback value here.
  */
 export function getJwtSecret(): Uint8Array {
 	const secret = process.env.JWT_SECRET;
+	const hint = 'Generate one with: openssl rand -base64 32';
 	if (!secret) {
+		throw new Error(`JWT_SECRET environment variable is not set.\n${hint}`);
+	}
+	if (secret.length < MIN_SECRET_LENGTH) {
 		throw new Error(
-			'JWT_SECRET environment variable is not set.\n' +
-				'For local development, add to .env.local:\n' +
-				'  JWT_SECRET=dev-only-not-secure-change-in-production\n' +
-				'For production, generate with: openssl rand -base64 32'
+			`JWT_SECRET is too short (${secret.length} characters, minimum ${MIN_SECRET_LENGTH}).\n${hint}`
 		);
+	}
+	if (PLACEHOLDER_SECRETS.has(secret)) {
+		throw new Error(`JWT_SECRET is still set to a placeholder value.\n${hint}`);
 	}
 	return new TextEncoder().encode(secret);
 }
+
+// Fail fast at server startup, like DATABASE_PATH in db/index.ts. Skipped during
+// `vite build`, where SvelteKit imports server modules without runtime secrets.
+if (!building) getJwtSecret();
 
 // ─── JWT Payload Type ─────────────────────────────────────────────────────────
 
 /**
  * The shape of the JWT payload stored in the session cookie.
  * `sub` holds the user ID as a string (standard JWT claim).
- * `username` is stored for display purposes — avoids a DB lookup on every request.
+ * `sid` is the id of the server-side session row; the session is only valid while
+ * that row exists (see db/queries/sessions.ts).
+ * `username` is kept for backwards compatibility; the current name comes from the DB.
  * `iat` and `exp` are added automatically by `jose`.
  */
 export interface SessionPayload extends JWTPayload {
 	sub: string;
+	sid: string;
 	username: string;
+}
+
+/** The authenticated user as seen by loads, actions, API handlers and `locals.user`. */
+export interface SessionUser {
+	userId: number;
+	username: string;
+	/** Server-side session id — needed to log out or to keep this session on password change. */
+	sessionId: string;
 }
 
 // ─── Sign JWT ─────────────────────────────────────────────────────────────────
@@ -53,12 +83,17 @@ export interface SessionPayload extends JWTPayload {
  * Signs a new HS256 JWT with a 30-day expiry.
  *
  * @param payload.sub      - The user's ID as a string
- * @param payload.username - The user's username (stored in token for display)
+ * @param payload.sid      - The server-side session id (from createSession)
+ * @param payload.username - The user's username
  * @returns Signed JWT string
  */
-export async function signJWT(payload: { sub: string; username: string }): Promise<string> {
+export async function signJWT(payload: {
+	sub: string;
+	sid: string;
+	username: string;
+}): Promise<string> {
 	const secret = getJwtSecret();
-	return new SignJWT({ username: payload.username })
+	return new SignJWT({ sid: payload.sid, username: payload.username })
 		.setProtectedHeader({ alg: 'HS256' })
 		.setSubject(payload.sub)
 		.setIssuedAt()
@@ -125,24 +160,25 @@ export function clearSessionCookie(cookies: Cookies): void {
 // ─── Get Session User ─────────────────────────────────────────────────────────
 
 /**
- * Reads the session cookie, verifies the JWT, and returns the authenticated user.
+ * Reads the session cookie, verifies the JWT, and checks that its server-side session
+ * still exists. Returns the authenticated user, or null.
  *
- * Primary entry point for auth checks. Called by the root layout guard on every
- * server-side page load.
- *
- * @returns `{ userId: number, username: string }` if authenticated, `null` otherwise
+ * Called once per request by src/hooks.server.ts, which stores the result in
+ * `locals.user` — use that instead of calling this again.
  */
-export async function getSessionUser(
-	cookies: Cookies
-): Promise<{ userId: number; username: string } | null> {
+export async function getSessionUser(cookies: Cookies): Promise<SessionUser | null> {
 	const token = cookies.get(COOKIE_NAME);
 	if (!token) return null;
 
 	const payload = await verifyJWT(token);
-	if (!payload || !payload.sub || !payload.username) return null;
+	// Tokens issued before server-side sessions existed have no `sid` and are rejected.
+	if (!payload || !payload.sub || typeof payload.sid !== 'string') return null;
 
 	const userId = parseInt(payload.sub, 10);
 	if (isNaN(userId)) return null;
 
-	return { userId, username: payload.username };
+	const user = getSessionWithUser(payload.sid, userId);
+	if (!user) return null;
+
+	return { userId: user.userId, username: user.username, sessionId: payload.sid };
 }

@@ -10,6 +10,22 @@ export const users = sqliteTable('users', {
 	createdAt: integer('created_at').notNull(), // Unix epoch (seconds)
 });
 
+// ─── Sessions ────────────────────────────────────────────────────────────────
+// One row per logged-in device. The session JWT carries this row's id (`sid`), and
+// every request checks that the row still exists, so a session can be revoked:
+// logout deletes its row, a password change or reset deletes all of the user's rows,
+// and deleting a user cascades. Without this, a copied cookie stayed valid forever
+// (the rolling refresh kept extending it).
+
+export const sessions = sqliteTable('sessions', {
+	id: text('id').primaryKey(), // 256-bit random, base64url
+	userId: integer('user_id')
+		.notNull()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	createdAt: integer('created_at').notNull(), // Unix epoch
+	lastSeenAt: integer('last_seen_at').notNull(), // Unix epoch; refreshed at most hourly
+});
+
 // ─── Hives ───────────────────────────────────────────────────────────────────
 // Represents a physical beehive. Up to 10 can be active simultaneously.
 // Archived hives (is_active = false) retain all inspection history.
@@ -190,6 +206,8 @@ export const todos = sqliteTable('todos', {
 // These types are the single source of truth — never define manual interfaces for DB rows.
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;
 export type Hive = typeof hives.$inferSelect;
 export type NewHive = typeof hives.$inferInsert;
 export type Inspection = typeof inspections.$inferSelect;

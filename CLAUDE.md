@@ -36,7 +36,8 @@ npm run reset-password -- <user> <newpass>
 ```
 
 Local setup: `cp .env.example .env.local`, set `DATABASE_PATH` (e.g. `./data/dev.sqlite`) and
-`JWT_SECRET`, `mkdir -p data`. Both env vars fail fast at module load if missing.
+`JWT_SECRET` (≥ 32 chars: `openssl rand -base64 32`), `mkdir -p data`. Both env vars fail fast at
+server start if missing or (for the secret) too short or a placeholder.
 
 **There is no test framework.** Definition of done: `npm run build`, `npm run lint` and
 `npm run check` pass, plus manual verification in the browser at a 375px mobile viewport.
@@ -47,7 +48,7 @@ Local setup: `cp .env.example .env.local`, set `DATABASE_PATH` (e.g. `./data/dev
 src/lib/server/db/schema.ts        # all tables — source of truth for types ($inferSelect/$inferInsert)
 src/lib/server/db/queries/*.ts     # ALL Drizzle calls live here, one file per domain
 src/lib/server/db/migrations/      # drizzle-kit output, auto-applied in db/index.ts
-src/lib/server/auth.ts             # JWT + session cookie helpers
+src/lib/server/auth.ts             # JWT + session cookie helpers (session row checked per request)
 src/lib/server/password.ts         # argon2 params + password policy (no $app/* imports — used by CLI scripts)
 src/lib/server/weather.ts          # Open-Meteo integration
 src/lib/client/offline/            # IndexedDB outbox (raw API) + background sync
@@ -74,7 +75,12 @@ docs/runbook.md                    # deploy / update / restore procedures
   actions) to `/login`. `src/routes/+layout.server.ts` also redirects and refreshes the rolling
   cookie. `locals.user` is safe to use in loads, actions and API handlers. New public routes must
   be added to both `isPublicPath()` in the hook and the layout's path check. Set/clear cookies only
-  via `auth.ts`. Login errors never reveal which credential was wrong.
+  via `auth.ts`. Login errors never reveal which credential was wrong, and login takes the same
+  time for unknown users (`verifyAgainstDummyHash`).
+- **Sessions are server-side and revocable:** the JWT carries a `sid` that must match a row in the
+  `sessions` table (`#lib/server/db/queries/sessions.ts`). Login creates the row, logout deletes it,
+  a password change deletes all of the user's other sessions, `reset-password` deletes all of them.
+  `locals.user.sessionId` identifies the current session; never send it to the client.
 - **Errors in routes:** `error(status, { message })` from SvelteKit, not `throw new Error`.
 - **Styling:** scoped `<style>` blocks, colours only via CSS custom properties (`--color-accent`,
   `--color-text`, …), mobile-first, `min-height: 44px` touch targets, content `max-width: 600px`.
@@ -83,6 +89,11 @@ docs/runbook.md                    # deploy / update / restore procedures
 - **Offline sync:** inspections and harvests are queued in IndexedDB and POSTed by
   `sync.ts`; server inserts dedupe on a client-generated `clientId` (UUID created once per form
   mount) with `onConflictDoNothing()`. Call `refreshAll()` after syncing.
+- **nginx headers:** security headers live in `nginx/conf.d/security-headers.inc`. A `location`
+  that sets its own `add_header` loses all inherited headers, so it must `include` that file again.
+- **TypeScript config:** `tsconfig.json` extends `$app/tsconfig` (generated into
+  `node_modules/$app/` by `svelte-kit sync`). Never point it back at `.svelte-kit/tsconfig.json`;
+  that file no longer exists in a clean checkout and the Docker build fails.
 - **Photos** are BLOBs in SQLite (`inspection_photos`), served by `/api/photos/[photoId]`, max 5 per
   inspection. Upload size limit is set in **two places that must change together**:
   `BODY_SIZE_LIMIT` in `docker-compose.yml` and `client_max_body_size` in `nginx/conf.d/app.conf`.

@@ -1,5 +1,11 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	// SvelteKit 3 generates its base config at node_modules/$app/tsconfig.json
+	// (written by `svelte-kit sync`, which runs on `npm install` and at the start of
+	// every build). Older SvelteKit used ./.svelte-kit/tsconfig.json, which no longer
+	// exists in a clean checkout.
+	"extends": "$app/tsconfig",
+	"include": ["src", "test", "*"],
+	"exclude": ["src/service-worker", "eslint.config.js"],
 	"compilerOptions": {
 		"rewriteRelativeImportExtensions": true,
 		"allowJs": true,
@@ -12,9 +18,7 @@
 		"strict": true,
 		"moduleResolution": "bundler"
 	}
-	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-	// #lib is a subpath import declared in package.json "imports"
-	//
-	// To make changes to top-level options such as include and exclude, we recommend extending
-	// the generated config; see https://svelte.dev/docs/kit/configuration#typescript
+	// #lib is a subpath import declared in package.json "imports".
+	// To change top-level options such as include and exclude, see
+	// https://svelte.dev/docs/kit/configuration#typescript
 }

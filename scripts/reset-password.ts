@@ -127,13 +127,26 @@ try {
 // ── Update the user ───────────────────────────────────────────────────────────
 
 try {
-	db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, existingUser.id);
+	// The sessions table exists once the server has run migration 0011; on an older
+	// database there are no server-side sessions to revoke.
+	const hasSessions = db
+		.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='sessions'")
+		.get();
+
+	const loggedOut = db.transaction(() => {
+		db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(
+			passwordHash,
+			existingUser.id
+		);
+		// Log the user out on every device — the reset is for a lost or compromised password.
+		return hasSessions
+			? db.prepare('DELETE FROM sessions WHERE user_id = ?').run(existingUser.id).changes
+			: 0;
+	})();
 
 	console.log(`\nSuccess! Password for user '${username}' has been reset.`);
 	console.log(`Database: ${resolvedPath}`);
-	console.log('');
-	console.log('Note: existing sessions stay valid until the cookie expires.');
-	console.log('To force a logout everywhere, change JWT_SECRET and restart the server.');
+	console.log(`Logged out ${loggedOut} active session(s).`);
 } catch (error) {
 	console.error('Error: Failed to update password:', error);
 	process.exitCode = 1;

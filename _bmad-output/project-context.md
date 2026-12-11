@@ -75,12 +75,18 @@ _This file contains critical rules and patterns that AI agents must follow when 
   `{ message }`, and redirects every other unauthenticated request to `/login`
   (this is what protects form actions — they run before any `load`, so a layout
   guard alone does not cover them). `src/routes/+layout.server.ts` additionally
-  redirects and refreshes the rolling 30-day cookie on page loads. `locals.user` type is
-  `{ userId: number; username: string } | null` as declared in `src/app.d.ts`.
+  refreshes the rolling 30-day cookie on page loads. `locals.user` type is
+  `SessionUser | null` (`{ userId, username, sessionId }`, from `#lib/server/auth.ts`)
+  as declared in `src/app.d.ts`.
+- **Sessions are server-side and revocable** — the JWT carries `sid`, the id of a row
+  in the `sessions` table; `getSessionUser()` rejects the token unless that row exists
+  for the same user (one indexed lookup per request). Login → `createSession()`,
+  logout → `deleteSession()`, password change → `deleteUserSessions(userId, current)`,
+  `scripts/reset-password.ts` → deletes all. Deleting a user cascades. Re-signing the
+  cookie must keep the same `sid`. Never return `sessionId` to the client.
 - **`locals.user` is reliable** in loads, actions and API handlers, because the hook
-  sets it before any of them run. On every non-public route it is non-null. Existing
-  routes that call `await getSessionUser(cookies)` directly (`settings`, `login`)
-  still work; either way is fine.
+  sets it before any of them run. On every non-public route it is non-null. Use it
+  instead of calling `getSessionUser()` again (that would repeat the DB lookup).
 - **API handlers need no own auth check** — the hook rejects unauthenticated `/api`
   requests. Clients (e.g. the offline `sync.ts`) must treat `401` as "keep the entry
   and retry later", never as "drop it".
@@ -111,7 +117,9 @@ _This file contains critical rules and patterns that AI agents must follow when 
   changes get a new migration via `npm run db:generate` (see Anti-Patterns for the
   hand-written exception).
 - **Fail-fast env vars** — `DATABASE_PATH` and `JWT_SECRET` throw immediately at
-  module load if unset. All new required env vars must follow this same pattern.
+  module load if unset. All new required env vars must follow this same pattern; skip
+  the check when `building` (from `$app/env`), because `vite build` imports server
+  modules without runtime secrets (the Dockerfile only sets `DATABASE_PATH`).
 
 ### Testing Rules
 
@@ -271,9 +279,20 @@ _This file contains critical rules and patterns that AI agents must follow when 
   session cookie directly in page files. Always use `setSessionCookie()` /
   `clearSessionCookie()` from `#lib/server/auth.ts`.
 - **Never reveal which credential is wrong** — login errors must always say
-  "Invalid username or password" (not "user not found" vs "wrong password").
-- **JWT secret must be set** — `getJwtSecret()` throws if `JWT_SECRET` is unset.
-  Never add a fallback default value.
+  "Invalid username or password" (not "user not found" vs "wrong password"), and an
+  unknown username must cost the same time as a wrong password: call
+  `verifyAgainstDummyHash()` when the user does not exist.
+- **JWT secret must be strong** — `getJwtSecret()` throws if `JWT_SECRET` is unset,
+  shorter than 32 characters or a known placeholder; it runs at server start. Never
+  add a fallback default value.
+- **nginx security headers** live in `nginx/conf.d/security-headers.inc` (not `.conf`,
+  so it is not loaded at http level). Any `location` with its own `add_header` must
+  `include` it again — nginx drops inherited `add_header`s in such a location.
+- **`.dockerignore` keeps secrets out of the image build** — `.env*`, `data/`,
+  `*.sqlite*` and `.git` must stay excluded; the Dockerfile uses `COPY . .`.
+- **`tsconfig.json` extends `$app/tsconfig`** — SvelteKit 3 generates it in
+  `node_modules/$app/`. `.svelte-kit/tsconfig.json` no longer exists in a clean
+  checkout; pointing at it breaks the Docker build.
 
 **Edge Cases:**
 - **Hive number uniqueness is among active hives only** — archived hives may

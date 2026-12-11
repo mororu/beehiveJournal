@@ -7,10 +7,13 @@
 
 import { redirect } from '@sveltejs/kit';
 import { clearSessionCookie } from '#lib/server/auth.js';
+import { deleteSession } from '#lib/server/db/queries/sessions.js';
 import type { Actions } from './$types.js';
 
 export const actions: Actions = {
-	default: async ({ cookies }) => {
+	default: async ({ cookies, locals }) => {
+		// Delete the server-side session so a copy of this cookie stops working too.
+		if (locals.user) deleteSession(locals.user.sessionId);
 		clearSessionCookie(cookies);
 		redirect(302, '/login');
 	},

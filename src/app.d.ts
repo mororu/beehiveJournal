@@ -1,10 +1,13 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import type { SessionUser } from '#lib/server/auth.js';
+
 declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			user: { userId: number; username: string } | null;
+			// Set once per request by src/hooks.server.ts
+			user: SessionUser | null;
 		}
 		// interface PageData {}
 		// interface PageState {}

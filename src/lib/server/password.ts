@@ -46,6 +46,24 @@ export async function verifyPassword(hash: string, password: string): Promise<bo
 	}
 }
 
+// ─── Timing-safe "user not found" ─────────────────────────────────────────────
+
+// Hash of a random throwaway password, created on first use with the same
+// parameters as real hashes, so verifying against it costs the same time.
+let dummyHash: Promise<string> | null = null;
+
+/**
+ * Runs a full Argon2 verification against a dummy hash and always returns false.
+ * Call it when the username does not exist, so that login takes as long as for a
+ * known username with a wrong password — otherwise the response time reveals which
+ * usernames exist.
+ */
+export async function verifyAgainstDummyHash(password: string): Promise<false> {
+	dummyHash ??= hashPassword(crypto.randomUUID());
+	await verifyPassword(await dummyHash, password);
+	return false;
+}
+
 // ─── Validation ───────────────────────────────────────────────────────────────
 
 /**

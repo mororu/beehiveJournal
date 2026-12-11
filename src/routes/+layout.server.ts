@@ -1,7 +1,7 @@
 // src/routes/+layout.server.ts
 
 import { redirect } from '@sveltejs/kit';
-import { signJWT, getSessionUser, setSessionCookie } from '#lib/server/auth.js';
+import { signJWT, setSessionCookie } from '#lib/server/auth.js';
 import type { LayoutServerLoad } from './$types.js';
 
 // ─── Auth Guard ───────────────────────────────────────────────────────────────
@@ -27,8 +27,9 @@ export const load: LayoutServerLoad = async ({ cookies, url, locals }) => {
 		return {};
 	}
 
-	// Attempt to read and verify the session cookie
-	const user = await getSessionUser(cookies);
+	// The session was already verified (JWT + server-side session row) by
+	// src/hooks.server.ts, which also redirects unauthenticated requests.
+	const user = locals.user;
 
 	// No valid session — redirect to login
 	if (!user) {
@@ -38,15 +39,14 @@ export const load: LayoutServerLoad = async ({ cookies, url, locals }) => {
 	// Valid session — refresh the cookie for rolling 30-day expiry.
 	// As long as Manuel uses the app at least once every 30 days,
 	// he will never be logged out involuntarily.
+	// The session id stays the same, so logout/password change can still revoke it.
 	const freshToken = await signJWT({
 		sub: user.userId.toString(),
+		sid: user.sessionId,
 		username: user.username,
 	});
 	setSessionCookie(cookies, freshToken);
 
-	// Set locals.user so child load functions can access the authenticated user
-	// without re-reading the cookie.
-	locals.user = user;
-
-	return { user };
+	// Only expose what the UI needs; the session id stays server-side.
+	return { user: { userId: user.userId, username: user.username } };
 };

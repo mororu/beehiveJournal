@@ -287,6 +287,14 @@ docker compose up -d app
 
 Drizzle migrations run automatically at server startup (`migrate()` call in `src/lib/server/db/index.ts`). No manual migration step is required.
 
+If the update changed anything under `nginx/`, test and reload Nginx too. The config
+directory is mounted read-only, so a `git pull` alone does not apply it:
+
+```bash
+docker compose exec nginx nginx -t        # must print "syntax is ok" and "test is successful"
+docker compose exec nginx nginx -s reload
+```
+
 ### Verify the update
 
 ```bash
@@ -329,7 +337,7 @@ docker compose up -d app
 docker logs beehivejournal-app --tail=100
 
 # Common causes:
-# - JWT_SECRET missing from .env
+# - JWT_SECRET missing from .env, shorter than 32 characters, or still a placeholder
 # - DATABASE_PATH pointing to a non-existent file
 # - Migration failed due to schema conflict
 ```
