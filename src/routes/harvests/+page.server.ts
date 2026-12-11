@@ -5,7 +5,7 @@ import {
 	getHarvestEntries,
 	getHarvestById,
 	deleteHarvestEntry,
-} from '$lib/server/db/queries/honeyHarvests.js';
+} from '#lib/server/db/queries/honeyHarvests.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {

@@ -1,7 +1,7 @@
 // src/routes/honey/containers/+page.server.ts
 
 import { error, fail, redirect } from '@sveltejs/kit';
-import { deleteContainerSize, getContainerSizes } from '$lib/server/db/queries/containerSizes.js';
+import { deleteContainerSize, getContainerSizes } from '#lib/server/db/queries/containerSizes.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {

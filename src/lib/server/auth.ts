@@ -5,7 +5,7 @@
 // Never set or clear the session cookie directly in page/layout files.
 
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import type { Cookies } from '@sveltejs/kit';
 
 // ─── Constants ───────────────────────────────────────────────────────────────

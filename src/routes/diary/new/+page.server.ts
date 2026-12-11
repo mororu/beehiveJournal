@@ -1,9 +1,9 @@
 // src/routes/diary/new/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
-import { createDiaryEntry } from '$lib/server/db/queries/diary.js';
-import { fromDateInput } from '$lib/client/utils/date.js';
-import { fetchDayWeather, fetchWeatherHistory } from '$lib/server/weather.js';
+import { createDiaryEntry } from '#lib/server/db/queries/diary.js';
+import { fromDateInput } from '#lib/client/utils/date.js';
+import { fetchDayWeather, fetchWeatherHistory } from '#lib/server/weather.js';
 import type { Actions } from './$types.js';
 
 const MAX_TITLE_LEN = 200;

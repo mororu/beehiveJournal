@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { browser } from '$app/environment';
-	import { formatDate } from '$lib/client/utils/date.js';
-	import type { WeatherHistoryDay } from '$lib/server/weather.js';
+	import { browser } from '$app/env';
+	import { formatDate } from '#lib/client/utils/date.js';
+	import type { WeatherHistoryDay } from '#lib/server/weather.js';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
@@ -95,7 +95,7 @@
 		{#if data.entry.weatherUnavailable || !history}
 			<div class="weather-unavailable">Wetterdaten nicht verfügbar</div>
 		{:else if browser}
-			{#await import('$lib/components/WeatherHistoryChart.svelte') then { default: WeatherHistoryChart }}
+			{#await import('#lib/components/WeatherHistoryChart.svelte') then { default: WeatherHistoryChart }}
 				<WeatherHistoryChart {history} />
 			{/await}
 		{/if}

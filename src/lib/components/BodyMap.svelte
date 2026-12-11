@@ -3,7 +3,7 @@
 		BODY_ZONES,
 		BODY_ZONE_TEXT_LABELS,
 		BODY_MAP_VIEWBOX,
-	} from '$lib/client/utils/bodyZones.js';
+	} from '#lib/client/utils/bodyZones.js';
 
 	let { value = $bindable('') }: { value: string } = $props();
 

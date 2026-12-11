@@ -1,9 +1,9 @@
 // src/routes/hives/[hiveId]/inspections/[inspectionId]/+page.server.ts
 
 import { error, redirect } from '@sveltejs/kit';
-import { getHiveById } from '$lib/server/db/queries/hives.js';
-import { getInspectionById, deleteInspection } from '$lib/server/db/queries/inspections.js';
-import { getPhotoMetaByInspectionId } from '$lib/server/db/queries/photos.js';
+import { getHiveById } from '#lib/server/db/queries/hives.js';
+import { getInspectionById, deleteInspection } from '#lib/server/db/queries/inspections.js';
+import { getPhotoMetaByInspectionId } from '#lib/server/db/queries/photos.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ params }) => {

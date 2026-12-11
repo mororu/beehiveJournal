@@ -1,9 +1,9 @@
 // src/routes/login/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
-import { getUserByUsername } from '$lib/server/db/queries/users.js';
-import { verifyPassword } from '$lib/server/password.js';
-import { signJWT, setSessionCookie, getSessionUser } from '$lib/server/auth.js';
+import { getUserByUsername } from '#lib/server/db/queries/users.js';
+import { verifyPassword } from '#lib/server/password.js';
+import { signJWT, setSessionCookie, getSessionUser } from '#lib/server/auth.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 // ─── Load ─────────────────────────────────────────────────────────────────────

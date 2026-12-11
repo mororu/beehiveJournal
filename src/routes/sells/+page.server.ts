@@ -5,7 +5,7 @@ import {
 	deleteHoneySale,
 	getHoneySaleById,
 	getHoneySales,
-} from '$lib/server/db/queries/honeySales.js';
+} from '#lib/server/db/queries/honeySales.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {

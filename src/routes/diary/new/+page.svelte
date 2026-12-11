@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { toDateInput } from '$lib/client/utils/date.js';
+	import { toDateInput } from '#lib/client/utils/date.js';
 	import type { ActionData } from './$types.js';
 
 	let { form }: { form: ActionData } = $props();

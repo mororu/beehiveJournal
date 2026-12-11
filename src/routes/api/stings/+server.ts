@@ -3,7 +3,7 @@
 // POST /api/stings          — create a new sting incident
 
 import { json, error } from '@sveltejs/kit';
-import { getStingIncidents, createStingIncident } from '$lib/server/db/queries/stings.js';
+import { getStingIncidents, createStingIncident } from '#lib/server/db/queries/stings.js';
 import type { RequestHandler } from './$types.js';
 
 export const GET: RequestHandler = ({ url }) => {

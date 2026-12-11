@@ -1,6 +1,6 @@
 // src/routes/hives/+page.server.ts
 
-import { getActiveHives, getArchivedHives } from '$lib/server/db/queries/hives.js';
+import { getActiveHives, getArchivedHives } from '#lib/server/db/queries/hives.js';
 import type { PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {

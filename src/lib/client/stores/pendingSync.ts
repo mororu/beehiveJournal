@@ -4,8 +4,8 @@
 // Updated by sync.ts after every add/remove operation.
 
 import { writable } from 'svelte/store';
-import { browser } from '$app/environment';
-import { getOutboxCount, getHarvestsOutboxCount } from '$lib/client/offline/db.js';
+import { browser } from '$app/env';
+import { getOutboxCount, getHarvestsOutboxCount } from '#lib/client/offline/db.js';
 
 function createPendingSyncStore() {
 	const { subscribe, set } = writable<number>(0);

@@ -1,14 +1,14 @@
 // src/routes/hives/[hiveId]/+page.server.ts
 
 import { error, redirect } from '@sveltejs/kit';
-import { getHiveById } from '$lib/server/db/queries/hives.js';
-import { getInspectionsByHiveId } from '$lib/server/db/queries/inspections.js';
+import { getHiveById } from '#lib/server/db/queries/hives.js';
+import { getInspectionsByHiveId } from '#lib/server/db/queries/inspections.js';
 import {
 	getTodosByHiveId,
 	createTodo,
 	toggleTodo,
 	deleteTodo,
-} from '$lib/server/db/queries/todos.js';
+} from '#lib/server/db/queries/todos.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ params, url }) => {

@@ -3,8 +3,8 @@
 // POST /api/harvests   — create a new honey harvest (used by offline sync)
 
 import { json, error } from '@sveltejs/kit';
-import { getHarvestEntries, createHarvestEntry } from '$lib/server/db/queries/honeyHarvests.js';
-import { formatLot } from '$lib/client/utils/date.js';
+import { getHarvestEntries, createHarvestEntry } from '#lib/server/db/queries/honeyHarvests.js';
+import { formatLot } from '#lib/client/utils/date.js';
 import type { RequestHandler } from './$types.js';
 
 export const GET: RequestHandler = () => {

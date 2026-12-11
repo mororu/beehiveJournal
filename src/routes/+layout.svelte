@@ -2,10 +2,10 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { enhance } from '$app/forms';
-	import favicon from '$lib/assets/favicon.svg';
-	import OfflineBanner from '$lib/components/OfflineBanner.svelte';
-	import PendingSyncBadge from '$lib/components/PendingSyncBadge.svelte';
-	import { registerSyncTriggers } from '$lib/client/offline/sync.js';
+	import favicon from '#lib/assets/favicon.svg';
+	import OfflineBanner from '#lib/components/OfflineBanner.svelte';
+	import PendingSyncBadge from '#lib/components/PendingSyncBadge.svelte';
+	import { registerSyncTriggers } from '#lib/client/offline/sync.js';
 	import type { LayoutData } from './$types.js';
 
 	let { data, children }: { data: LayoutData; children: import('svelte').Snippet } = $props();

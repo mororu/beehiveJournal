@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import type { Chart as ChartType } from 'chart.js';
-	import type { WeatherHistoryDay } from '$lib/server/weather.js';
+	import type { WeatherHistoryDay } from '#lib/server/weather.js';
 
 	interface Props {
 		history: WeatherHistoryDay[];

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
-	import { toDatetimeLocal } from '$lib/client/utils/date.js';
-	import PhotoCapture from '$lib/components/PhotoCapture.svelte';
+	import { toDatetimeLocal } from '#lib/client/utils/date.js';
+	import PhotoCapture from '#lib/components/PhotoCapture.svelte';
 	import type { ActionData, PageData } from './$types.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();

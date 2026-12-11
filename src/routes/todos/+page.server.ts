@@ -1,8 +1,8 @@
 // src/routes/todos/+page.server.ts
 
 import { error, redirect } from '@sveltejs/kit';
-import { getAllTodos, createTodo, toggleTodo, deleteTodo } from '$lib/server/db/queries/todos.js';
-import { getActiveHives } from '$lib/server/db/queries/hives.js';
+import { getAllTodos, createTodo, toggleTodo, deleteTodo } from '#lib/server/db/queries/todos.js';
+import { getActiveHives } from '#lib/server/db/queries/hives.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = () => {

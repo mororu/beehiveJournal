@@ -4,7 +4,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	getContainerSizeById,
 	updateContainerSize,
-} from '$lib/server/db/queries/containerSizes.js';
+} from '#lib/server/db/queries/containerSizes.js';
 import type { Actions, PageServerLoad } from './$types.js';
 
 const MAX_NAME_LEN = 60;

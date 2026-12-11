@@ -6,8 +6,8 @@ import {
 	getHoneySalesStats,
 	getHoneySalesYears,
 	getSoldLots,
-} from '$lib/server/db/queries/honeySales.js';
-import type { GiftFilter } from '$lib/server/db/queries/honeySales.js';
+} from '#lib/server/db/queries/honeySales.js';
+import type { GiftFilter } from '#lib/server/db/queries/honeySales.js';
 import type { PageServerLoad } from './$types.js';
 
 const GIFT_FILTERS: GiftFilter[] = ['all', 'exclude', 'only'];

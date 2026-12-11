@@ -1,7 +1,7 @@
 <script lang="ts">
 	import HealthBadge from './HealthBadge.svelte';
-	import { formatDate } from '$lib/client/utils/date.js';
-	import type { HiveWithLastInspection } from '$lib/server/db/queries/hives.js';
+	import { formatDate } from '#lib/client/utils/date.js';
+	import type { HiveWithLastInspection } from '#lib/server/db/queries/hives.js';
 
 	let { hive }: { hive: HiveWithLastInspection } = $props();
 </script>

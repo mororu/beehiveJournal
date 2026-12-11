@@ -4,8 +4,8 @@
 // to the server. Triggered on window 'online' event and document visibilitychange.
 // Story 7.5.
 
-import { browser } from '$app/environment';
-import { invalidateAll } from '$app/navigation';
+import { browser } from '$app/env';
+import { refreshAll } from '$app/navigation';
 import {
 	getAllOutboxEntries,
 	removeFromOutbox,
@@ -14,7 +14,7 @@ import {
 	removeFromHarvestsOutbox,
 	updateHarvestsOutboxEntry,
 } from './db.js';
-import { pendingSync } from '$lib/client/stores/pendingSync.js';
+import { pendingSync } from '#lib/client/stores/pendingSync.js';
 
 let syncInProgress = false;
 
@@ -25,7 +25,7 @@ let syncInProgress = false;
  * - Successfully synced entries are removed from the outbox.
  * - Failed entries remain with syncStatus:'error' and retry on the next call.
  * - After all attempts, refreshes the pending count store.
- * - Calls invalidateAll() so any open hive detail page reloads its inspection list.
+ * - Calls refreshAll() so any open hive detail page reloads its inspection list.
  */
 export async function syncOutbox(): Promise<void> {
 	if (!browser) return;
@@ -110,7 +110,7 @@ export async function syncOutbox(): Promise<void> {
 
 		// Story 7.5 AC8: invalidate SvelteKit page data so hive detail refreshes
 		if (synced > 0) {
-			await invalidateAll();
+			await refreshAll();
 		}
 	} finally {
 		syncInProgress = false;

@@ -1,7 +1,7 @@
 // src/routes/honey/containers/new/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
-import { createContainerSize } from '$lib/server/db/queries/containerSizes.js';
+import { createContainerSize } from '#lib/server/db/queries/containerSizes.js';
 import type { Actions } from './$types.js';
 
 const MAX_NAME_LEN = 60;

@@ -4,12 +4,12 @@
 // DELETE /api/hives/:hiveId/inspections/:inspId
 
 import { json, error } from '@sveltejs/kit';
-import { getHiveById } from '$lib/server/db/queries/hives.js';
+import { getHiveById } from '#lib/server/db/queries/hives.js';
 import {
 	getInspectionById,
 	updateInspection,
 	deleteInspection,
-} from '$lib/server/db/queries/inspections.js';
+} from '#lib/server/db/queries/inspections.js';
 import type { RequestHandler } from './$types.js';
 
 const VALID_QUEEN_STATUSES = ['seen', 'not_seen', 'cells_present'] as const;
