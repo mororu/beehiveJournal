@@ -21,9 +21,9 @@
 
 <div class="form-page">
 	<div class="form-page__header">
-		<a href="/hives/{data.hive.id}/inspections/{data.inspection.id}" class="back-link"
-			>← Kontrolle</a
-		>
+		<a href="/hives/{data.hive.id}/inspections/{data.inspection.id}" class="back-link">
+			← Kontrolle
+		</a>
 		<h1>Kontrolle bearbeiten</h1>
 	</div>
 
@@ -149,9 +149,9 @@
 				<div class="weather-readonly__data">
 					<span>{data.inspection.weatherTemp}°C</span>
 					{#if data.inspection.weatherDesc}<span>{data.inspection.weatherDesc}</span>{/if}
-					{#if data.inspection.weatherWindSpeed != null}<span
-							>{data.inspection.weatherWindSpeed} km/h</span
-						>{/if}
+					{#if data.inspection.weatherWindSpeed != null}<span>
+							{data.inspection.weatherWindSpeed} km/h
+						</span>{/if}
 				</div>
 			</div>
 		{/if}
@@ -160,9 +160,9 @@
 		<PhotoCapture existingPhotoIds={data.photos.map((p) => p.id)} disabled={isSubmitting} />
 
 		<div class="form-actions">
-			<a href="/hives/{data.hive.id}/inspections/{data.inspection.id}" class="btn btn--ghost"
-				>Abbrechen</a
-			>
+			<a href="/hives/{data.hive.id}/inspections/{data.inspection.id}" class="btn btn--ghost">
+				Abbrechen
+			</a>
 			<button class="btn btn--primary" type="submit" disabled={isSubmitting}>
 				{isSubmitting ? 'Speichern…' : 'Änderungen speichern'}
 			</button>

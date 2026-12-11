@@ -67,8 +67,10 @@
 				text-anchor="middle"
 				dominant-baseline="middle"
 				transform={lbl.rotate ? `rotate(${lbl.rotate}, ${lbl.x}, ${lbl.y})` : undefined}
-				pointer-events="none">{lbl.text}</text
+				pointer-events="none"
 			>
+				{lbl.text}
+			</text>
 		{/each}
 	</svg>
 

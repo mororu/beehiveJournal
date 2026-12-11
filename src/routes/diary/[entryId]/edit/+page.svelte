@@ -104,8 +104,7 @@
 				rows="6"
 				maxlength="5000"
 				bind:value={body}
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<input type="hidden" name="lat" value={lat ?? ''} />

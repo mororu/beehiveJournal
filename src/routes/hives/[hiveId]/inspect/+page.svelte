@@ -313,8 +313,7 @@
 				placeholder="z.B. Ruhig, gutes Brutnetz, Eier gesehen..."
 				maxlength="2000"
 				rows="3"
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<!-- ── Next Inspection Note ────────────────────────────────────────── -->
@@ -329,8 +328,7 @@
 				placeholder="z.B. Schwarmzellen prüfen, Honigraum aufsetzen..."
 				maxlength="1000"
 				rows="2"
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<!-- ── Weather ─────────────────────────────────────────────────────── -->

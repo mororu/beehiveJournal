@@ -134,23 +134,23 @@
 		<ul class="kpis">
 			<li class="kpi">
 				<span class="kpi__label">Verkauft</span>
-				<span class="kpi__value"
-					>{formatKg(data.stats.paidKg)}<span class="kpi__unit">kg</span></span
-				>
+				<span class="kpi__value">
+					{formatKg(data.stats.paidKg)}<span class="kpi__unit">kg</span>
+				</span>
 				<span class="kpi__sub">{data.stats.paidContainers} Gebinde</span>
 			</li>
 			<li class="kpi">
 				<span class="kpi__label">Verschenkt</span>
-				<span class="kpi__value"
-					>{formatKg(data.stats.giftKg)}<span class="kpi__unit">kg</span></span
-				>
+				<span class="kpi__value">
+					{formatKg(data.stats.giftKg)}<span class="kpi__unit">kg</span>
+				</span>
 				<span class="kpi__sub">{data.stats.giftContainers} Gebinde</span>
 			</li>
 			<li class="kpi">
 				<span class="kpi__label">Erlös</span>
-				<span class="kpi__value"
-					>{formatChf(data.stats.revenueChf)}<span class="kpi__unit">CHF</span></span
-				>
+				<span class="kpi__value">
+					{formatChf(data.stats.revenueChf)}<span class="kpi__unit">CHF</span>
+				</span>
 				<span class="kpi__sub">{data.stats.saleCount} Verkäufe</span>
 			</li>
 			<li class="kpi">

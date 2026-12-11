@@ -103,8 +103,7 @@
 				maxlength="5000"
 				bind:value={body}
 				disabled={isSubmitting}
-				placeholder="Was ist heute passiert?"
-			></textarea>
+				placeholder="Was ist heute passiert?"></textarea>
 		</div>
 
 		<input type="hidden" name="lat" value={lat ?? ''} />

@@ -95,9 +95,9 @@
 			<a href="/honey" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Honig</a>
 			<a href="/diary" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Tagebuch</a>
 			<a href="/stats" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Statistik</a>
-			<a href="/settings" class="mobile-nav-link" onclick={() => (menuOpen = false)}
-				>Einstellungen</a
-			>
+			<a href="/settings" class="mobile-nav-link" onclick={() => (menuOpen = false)}>
+				Einstellungen
+			</a>
 			<div class="mobile-menu-badge">
 				<PendingSyncBadge />
 			</div>

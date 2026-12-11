@@ -219,8 +219,7 @@
 				rows="3"
 				maxlength="2000"
 				bind:value={notes}
-				disabled={isSubmitting}
-			></textarea>
+				disabled={isSubmitting}></textarea>
 		</div>
 
 		<div class="form-actions">
