@@ -12,7 +12,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install ALL dependencies (including devDependencies) needed for the build.
-RUN npm ci
+# Build tools are needed when better-sqlite3/argon2 have no prebuilt binary for
+# this Node version on musl and node-gyp compiles them from source.
+RUN apk add --no-cache python3 make g++ && npm ci
 
 # Copy the full source tree.
 COPY . .
@@ -55,7 +57,10 @@ COPY --from=builder /app/scripts/ ./scripts/
 
 # Install only production dependencies.
 # This rebuilds native modules (better-sqlite3, argon2) from source for Alpine Linux.
-RUN npm ci --omit=dev
+# Build tools are installed only for this step and removed again.
+RUN apk add --no-cache --virtual .build-deps python3 make g++ \
+    && npm ci --omit=dev \
+    && apk del .build-deps
 
 # Install sqlite3 CLI for the WAL-safe backup script.
 RUN apk add --no-cache sqlite
