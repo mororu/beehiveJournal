@@ -3,7 +3,6 @@
 	import { browser, dev } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import favicon from '#lib/assets/favicon.svg';
 	import OfflineBanner from '#lib/components/OfflineBanner.svelte';
 	import PendingSyncBadge from '#lib/components/PendingSyncBadge.svelte';
 	import { registerSyncTriggers } from '#lib/client/offline/sync.js';
@@ -87,10 +86,6 @@
 		});
 	});
 </script>
-
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
 
 <header class="title-bar">
 	<span class="title-bar__domain">beeard.ch</span>
