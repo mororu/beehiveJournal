@@ -242,7 +242,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **PWA plugin is client-only** — `vite.config.ts` wraps `VitePWA` in
   `clientOnlyPWA()` and sets `outDir: '.svelte-kit/output/client'`. Without both,
   Vite 8's multi-environment build emits an empty service worker. After touching
-  the PWA config, check the build log says `precache ~97 entries`, not `0`.
+  the PWA config, check the build log says `precache ~98 entries`, not `0`.
 - **The service worker is registered by the root layout** — vite-plugin-pwa can
   only inject `registerSW.js` via `transformIndexHtml`, which SvelteKit never
   runs, so `injectRegister: false` is set and `src/routes/+layout.svelte` calls
@@ -251,6 +251,14 @@ _This file contains critical rules and patterns that AI agents must follow when 
   automatic activation: `workbox.skipWaiting` and `clientsClaim` are set explicitly
   in `vite.config.ts`. Without them a new deploy's worker waits until every tab and
   the installed app are closed.
+- **Earlier builds' app files are kept for 7 days** — activating a new worker
+  removes the previous build's hashed `/_app/immutable/` files from the precache,
+  but `pages-cache` HTML (up to 7 days old) and open tabs still reference them.
+  `static/sw-keep-assets.js` (loaded via `workbox.importScripts`) copies the
+  precached files into `app-assets-kept` on every install, and a CacheFirst rule
+  serves them once they've left the precache. Its 7 days and cache name must match
+  the `pages-cache` `maxAgeSeconds` and `APP_ASSETS_CACHE`. It is a plain script
+  (no build step); nginx sends it with `must-revalidate` like `sw.js`.
 - **What works offline** — pages are server-rendered, so there is no static HTML
   shell and `navigateFallback` stays `null`. The `pages-cache` runtime rule
   (NetworkFirst, 5s timeout, 30 entries, 7 days) keeps the last HTML of each page
@@ -261,16 +269,21 @@ _This file contains critical rules and patterns that AI agents must follow when 
   offline works too: when a client-side navigation can't fetch `__data.json`,
   SvelteKit falls back to a full page load (because the root layout has a server
   `load`), which the worker answers from `pages-cache`. Keep the root server load.
+  To test across a deploy, build twice with a changed page and clear the browser's
+  HTTP cache before going offline, or it hides missing files.
 - **Private caches are cleared on logout** — `pages-cache` and `api-hives-cache`
   hold the user's data. Their names live in `src/lib/pwaCacheNames.ts` (shared with
   `vite.config.ts`); `clearPrivateCaches()` from `#lib/client/offline/caches.ts`
   deletes them before the logout request and whenever `/login` loads (covers
-  sessions revoked from another device). It keeps the precache and the IndexedDB
+  sessions revoked from another device). Logout needs the server: offline it is
+  refused with a message (caches kept), and a failed request says the user is
+  still logged in (`handleLogout` in `+layout.svelte`). It keeps the precache and the IndexedDB
   outbox — unsynced entries must never be lost. A new runtime cache holding user
   data must be added to `PRIVATE_CACHES`.
 - **`src/routes/+error.svelte`** is the German error page (404, server errors). It
   never reloads automatically, because after a failed form submission that would
-  discard the user's input.
+  discard the user's input. It is also what a form submission that fails offline
+  shows, so its offline text says the change wasn't saved.
 - **Never hardcode color values** — use CSS custom properties (see Style Rules).
 - **Never store millisecond timestamps** — all DB timestamps are Unix epoch
   *seconds*. Using `Date.now()` without `Math.floor(/ 1000)` is a silent bug.

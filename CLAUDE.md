@@ -102,11 +102,13 @@ docs/runbook.md                    # deploy / update / restore procedures
 - **SvelteKit 3 config lives in `vite.config.ts`** (`sveltekit({...})`); a `svelte.config.js`
   breaks the build. Use `$app/env` and `$app/state` (`$app/environment`/`$app/stores` are gone).
 - **PWA:** `vite-plugin-pwa` is wrapped in `clientOnlyPWA()` with an explicit `outDir` — needed under
-  Vite 8 or the service worker precaches nothing. The build log should show `precache ~97 entries`.
+  Vite 8 or the service worker precaches nothing. The build log should show `precache ~98 entries`.
   `+layout.svelte` registers `/sw.js` itself (the plugin can't inject it into SvelteKit pages), so
   `workbox.skipWaiting`/`clientsClaim` must stay explicit in `vite.config.ts` or updates stall.
   Offline, only pages visited online load (last HTML snapshot from `pages-cache`). Cache names
   live in `src/lib/pwaCacheNames.ts`; private caches are cleared on logout and on `/login`.
+  `static/sw-keep-assets.js` (imported into sw.js) keeps earlier builds' `/_app/immutable/` files
+  for 7 days so cached pages still hydrate offline after a deploy. Logout is refused offline.
 
 ## Deployment
 

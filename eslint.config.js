@@ -54,6 +54,15 @@ export default [
 		},
 	},
 	{
+		// Plain scripts imported into the generated service worker (workbox importScripts)
+		files: ['static/sw-*.js'],
+		languageOptions: {
+			globals: {
+				...globals.serviceworker,
+			},
+		},
+	},
+	{
 		ignores: ['build/', '.svelte-kit/', 'node_modules/', 'src/lib/server/db/migrations/'],
 	},
 ];

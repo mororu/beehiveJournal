@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { browser, dev } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import favicon from '#lib/assets/favicon.svg';
 	import OfflineBanner from '#lib/components/OfflineBanner.svelte';
 	import PendingSyncBadge from '#lib/components/PendingSyncBadge.svelte';
@@ -44,11 +44,30 @@
 		};
 	});
 
-	// Logout: drop cached pages and API data first, so they can't be read offline
-	// afterwards. Runs before the request, so it also works when logging out offline.
-	async function beforeLogout() {
+	// Logout ends the session on the server, so it needs a connection. Offline it is
+	// refused with a message (and the caches stay, so offline pages keep working).
+	// Online, cached pages and API data are dropped first so they can't be read offline
+	// afterwards. If the request still fails (server unreachable), the user is told
+	// they are still logged in instead of being left on an error page.
+	let logoutError = $state('');
+
+	const handleLogout: SubmitFunction = async ({ cancel }) => {
+		logoutError = '';
+		if (!navigator.onLine) {
+			logoutError =
+				'Abmelden ist offline nicht möglich. Bitte versuchen Sie es erneut, sobald Sie wieder verbunden sind.';
+			cancel();
+			return;
+		}
 		await clearPrivateCaches();
-	}
+		return async ({ result, update }) => {
+			if (result.type === 'redirect') {
+				await update(); // success: the action redirects to /login
+				return;
+			}
+			logoutError = 'Abmelden fehlgeschlagen — Sie sind noch angemeldet. Bitte erneut versuchen.';
+		};
+	};
 
 	// Story 7.5: register online + visibilitychange sync triggers once on mount
 	onMount(() => {
@@ -92,7 +111,7 @@
 		</div>
 		<div class="nav-right">
 			<a href="/settings" class="nav-username" title="Einstellungen">{data.user.username}</a>
-			<form method="POST" action="/logout" use:enhance={beforeLogout}>
+			<form method="POST" action="/logout" use:enhance={handleLogout}>
 				<button class="logout-button" type="submit">Abmelden</button>
 			</form>
 		</div>
@@ -124,12 +143,16 @@
 			</div>
 			<div class="mobile-menu-footer">
 				<span class="mobile-username">{data.user.username}</span>
-				<form method="POST" action="/logout" use:enhance={beforeLogout}>
+				<form method="POST" action="/logout" use:enhance={handleLogout}>
 					<button class="logout-button" type="submit">Abmelden</button>
 				</form>
 			</div>
 		</nav>
 	{/if}
+{/if}
+
+{#if logoutError}
+	<p class="logout-error" role="alert">{logoutError}</p>
 {/if}
 
 <!-- Story 7.3: sticky offline banner shown on all pages when no connectivity -->
@@ -228,6 +251,15 @@
 
 	main {
 		padding: 1.25rem;
+	}
+
+	.logout-error {
+		margin: 0;
+		padding: 0.75rem 1.25rem;
+		font-size: 0.875rem;
+		color: var(--color-error-text, #dc2626);
+		background-color: var(--color-error-bg, #fef2f2);
+		border-bottom: 1px solid var(--color-error-border, #fecaca);
 	}
 
 	.hamburger-btn {
