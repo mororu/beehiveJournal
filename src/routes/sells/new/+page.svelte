@@ -54,8 +54,8 @@
 
 	{#if data.containers.length === 0}
 		<div class="empty-state">
-			<p>Zuerst mindestens eine Behältergröße anlegen.</p>
-			<a href="/honey/containers/new" class="link">Behältergröße anlegen</a>
+			<p>Zuerst mindestens eine Behältergrösse anlegen.</p>
+			<a href="/honey/containers/new" class="link">Behältergrösse anlegen</a>
 		</div>
 	{:else if data.harvests.length === 0}
 		<div class="empty-state">
@@ -137,7 +137,7 @@
 
 			<div class="field">
 				<label class="field-label" for="containerSizeId">
-					Behältergröße <span class="required" aria-hidden="true">*</span>
+					Behältergrösse <span class="required" aria-hidden="true">*</span>
 				</label>
 				<select
 					class="field-input"
@@ -147,7 +147,7 @@
 					required
 					disabled={isSubmitting}
 				>
-					<option value="" disabled>Behältergröße wählen…</option>
+					<option value="" disabled>Behältergrösse wählen…</option>
 					{#each data.containers as c (c.id)}
 						<option value={String(c.id)}>{c.name} ({c.sizeG} g)</option>
 					{/each}

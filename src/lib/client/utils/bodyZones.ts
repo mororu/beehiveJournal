@@ -164,7 +164,7 @@ export const BODY_ZONES: BodyZone[] = [
 	},
 	{
 		id: 'left-foot',
-		label: 'Linker Fuß',
+		label: 'Linker Fuss',
 		shape: 'rect',
 		x: 52,
 		y: 363,
@@ -174,7 +174,7 @@ export const BODY_ZONES: BodyZone[] = [
 	},
 	{
 		id: 'right-foot',
-		label: 'Rechter Fuß',
+		label: 'Rechter Fuss',
 		shape: 'rect',
 		x: 110,
 		y: 363,

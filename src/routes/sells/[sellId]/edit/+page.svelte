@@ -140,7 +140,7 @@
 
 		<div class="field">
 			<label class="field-label" for="containerSizeId">
-				Behältergröße <span class="required" aria-hidden="true">*</span>
+				Behältergrösse <span class="required" aria-hidden="true">*</span>
 			</label>
 			<select
 				class="field-input"
@@ -150,7 +150,7 @@
 				required
 				disabled={isSubmitting}
 			>
-				<option value="" disabled hidden>Behältergröße wählen…</option>
+				<option value="" disabled hidden>Behältergrösse wählen…</option>
 				{#each data.containers as c (c.id)}
 					<option value={String(c.id)}>{c.name} ({c.sizeG} g)</option>
 				{/each}

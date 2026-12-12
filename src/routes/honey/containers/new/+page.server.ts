@@ -28,7 +28,7 @@ export const actions: Actions = {
 		const sizeG = parseInt(sizeGRaw, 10);
 		if (!Number.isFinite(sizeG) || sizeG < MIN_SIZE_G || sizeG > MAX_SIZE_G) {
 			return fail(400, {
-				error: `Größe muss zwischen ${MIN_SIZE_G} und ${MAX_SIZE_G} g liegen`,
+				error: `Grösse muss zwischen ${MIN_SIZE_G} und ${MAX_SIZE_G} g liegen`,
 				name,
 				sizeGRaw,
 			});

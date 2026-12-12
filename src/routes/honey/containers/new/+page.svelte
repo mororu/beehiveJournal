@@ -8,13 +8,13 @@
 </script>
 
 <svelte:head>
-	<title>Neue Behältergröße — beehiveJournal</title>
+	<title>Neue Behältergrösse — beehiveJournal</title>
 </svelte:head>
 
 <div class="form-page">
 	<div class="form-page__header">
-		<a href="/honey/containers" class="back-link">← Behältergrößen</a>
-		<h1>Behältergröße anlegen</h1>
+		<a href="/honey/containers" class="back-link">← Behältergrössen</a>
+		<h1>Behältergrösse anlegen</h1>
 	</div>
 
 	<form
@@ -50,7 +50,7 @@
 
 		<div class="field">
 			<label class="field-label" for="sizeG">
-				Größe (g) <span class="required" aria-hidden="true">*</span>
+				Grösse (g) <span class="required" aria-hidden="true">*</span>
 			</label>
 			<input
 				class="field-input"

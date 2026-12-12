@@ -223,7 +223,7 @@
 		</section>
 
 		<section class="card">
-			<h2>Nach Behältergröße</h2>
+			<h2>Nach Behältergrösse</h2>
 			{#if data.stats.byContainer.length === 0}
 				<p class="table-empty">Keine Verkäufe in diesem Zeitraum.</p>
 			{:else}
@@ -231,7 +231,7 @@
 					<table>
 						<thead>
 							<tr>
-								<th scope="col">Größe</th>
+								<th scope="col">Grösse</th>
 								<th scope="col" class="num">Gebinde</th>
 								<th scope="col" class="num">kg</th>
 								<th scope="col" class="num">Geschenk</th>
