@@ -202,7 +202,7 @@
 	.hive-select:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 2px var(--color-accent-ring);
 	}
 
 	.todo-input {
@@ -221,7 +221,7 @@
 	.todo-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 2px var(--color-accent-ring);
 	}
 
 	.btn {
@@ -242,7 +242,7 @@
 
 	.btn--primary {
 		background-color: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	.btn--primary:hover {
@@ -359,7 +359,7 @@
 		transition:
 			border-color 0.15s ease,
 			background-color 0.15s ease;
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	.todo-item--done .todo-checkbox {
@@ -408,7 +408,7 @@
 	}
 
 	.todo-delete-btn:hover {
-		background: #fee2e2;
-		color: #dc2626;
+		background: var(--color-error-bg);
+		color: var(--color-error-text);
 	}
 </style>

@@ -84,6 +84,8 @@ docs/runbook.md                    # deploy / update / restore procedures
 - **Errors in routes:** `error(status, { message })` from SvelteKit, not `throw new Error`.
 - **Styling:** scoped `<style>` blocks, colours only via CSS custom properties (`--color-accent`,
   `--color-text`, …), mobile-first, `min-height: 44px` touch targets, content `max-width: 600px`.
+  Tokens are defined in `src/app.html` for the light and the dark theme — add new ones to both
+  (details in project-context.md). Charts get colours from `chartColors()` in `#lib/client/theme.js`.
 - **Schema changes:** edit `schema.ts` → `npm run db:generate` → commit the generated SQL and
   snapshot. Migrations are append-only; no `PRAGMA`s in them.
 - **Offline sync:** inspections and harvests are queued in IndexedDB and POSTed by

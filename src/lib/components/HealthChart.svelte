@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import type { Chart as ChartType } from 'chart.js';
+	import { chartColors, onThemeChange } from '#lib/client/theme.js';
 	import type { Inspection } from '#lib/server/db/schema.js';
 
 	interface Props {
@@ -21,6 +22,7 @@
 	// Build chart data — inspections arrive newest-first; chart should read oldest-first
 	function buildChartData(data: Inspection[]) {
 		const sorted = [...data].reverse(); // oldest → newest
+		const c = chartColors();
 		return {
 			labels: sorted.map((i) => {
 				const d = new Date(i.inspectedAt * 1000);
@@ -29,7 +31,7 @@
 			scores: sorted.map((i) => i.healthScore),
 			ids: sorted.map((i) => i.id),
 			colors: sorted.map((i) =>
-				i.healthScore <= 2 ? '#dc2626' : i.healthScore === 3 ? '#d97706' : '#16a34a'
+				i.healthScore <= 2 ? c.bad : i.healthScore === 3 ? c.warn : c.good
 			),
 		};
 	}
@@ -43,6 +45,12 @@
 
 		Chart.register(LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Filler);
 
+		// Chart.js can't consume CSS variables — read the theme's colours at init time;
+		// the chart is rebuilt on theme change (see onMount).
+		const c = chartColors();
+		Chart.defaults.color = c.text;
+		Chart.defaults.borderColor = c.grid;
+
 		const { labels, scores, ids, colors } = buildChartData(inspections);
 		chartIds = ids; // seed initial IDs for click handler
 
@@ -53,7 +61,7 @@
 				datasets: [
 					{
 						data: scores,
-						borderColor: '#f59e0b',
+						borderColor: c.accent,
 						borderWidth: 2,
 						pointBackgroundColor: colors,
 						pointBorderColor: colors,
@@ -106,7 +114,7 @@
 							font: { size: 11 },
 						},
 						grid: {
-							color: 'rgba(0,0,0,0.06)',
+							color: c.grid,
 						},
 					},
 					x: {
@@ -152,6 +160,12 @@
 
 	onMount(() => {
 		initChart();
+		// Rebuild with the new theme's colours when the user switches light/dark
+		return onThemeChange(() => {
+			chartInstance?.destroy();
+			chartInstance = null;
+			initChart();
+		});
 	});
 
 	onDestroy(() => {

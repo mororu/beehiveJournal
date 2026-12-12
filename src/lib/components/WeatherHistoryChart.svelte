@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import type { Chart as ChartType } from 'chart.js';
+	import { chartColors, onThemeChange } from '#lib/client/theme.js';
 	import type { WeatherHistoryDay } from '#lib/server/weather.js';
 
 	interface Props {
@@ -17,11 +18,6 @@
 		const parts = iso.split('-');
 		if (parts.length !== 3) return iso;
 		return `${parts[2]}.${parts[1]}`;
-	}
-
-	function readCssVar(name: string, fallback: string): string {
-		const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-		return v || fallback;
 	}
 
 	async function initChart() {
@@ -52,9 +48,14 @@
 			LineController
 		);
 
-		// Chart.js can't consume CSS variables directly — read them once at init time.
-		const accent = readCssVar('--color-accent', '#f59e0b');
-		const muted = readCssVar('--color-text-muted', '#9ca3af');
+		// Chart.js can't consume CSS variables — read the theme's colours at init time;
+		// the chart is rebuilt on theme change (see onMount).
+		const c = chartColors();
+		Chart.defaults.color = c.text;
+		Chart.defaults.borderColor = c.grid;
+
+		const accent = c.accent;
+		const muted = c.text;
 
 		const labels = history.map((h) => formatLabel(h.date));
 		const tMax = history.map((h) => h.tMax);
@@ -70,7 +71,7 @@
 						label: 'Max °C',
 						data: tMax,
 						borderColor: accent,
-						backgroundColor: 'rgba(245, 158, 11, 0.15)',
+						backgroundColor: c.accentSoft,
 						borderWidth: 2,
 						pointRadius: 0,
 						tension: 0.25,
@@ -92,7 +93,7 @@
 						type: 'bar',
 						label: 'Regen (mm)',
 						data: precip,
-						backgroundColor: 'rgba(37, 99, 235, 0.55)',
+						backgroundColor: c.rain,
 						borderWidth: 0,
 						yAxisID: 'precip',
 					},
@@ -108,7 +109,7 @@
 						position: 'left',
 						title: { display: true, text: '°C', font: { size: 10 } },
 						ticks: { font: { size: 10 } },
-						grid: { color: 'rgba(0,0,0,0.06)' },
+						grid: { color: c.grid },
 					},
 					precip: {
 						position: 'right',
@@ -149,6 +150,12 @@
 
 	onMount(() => {
 		initChart();
+		// Rebuild with the new theme's colours when the user switches light/dark
+		return onThemeChange(() => {
+			chartInstance?.destroy();
+			chartInstance = null;
+			initChart();
+		});
 	});
 
 	onDestroy(() => {

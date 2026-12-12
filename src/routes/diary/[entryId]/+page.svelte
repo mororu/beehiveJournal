@@ -125,7 +125,7 @@
 	}
 
 	.dialog::backdrop {
-		background: rgba(0, 0, 0, 0.4);
+		background: var(--color-overlay);
 	}
 
 	.dialog__title {
@@ -193,9 +193,9 @@
 		gap: 0.5rem;
 		font-size: 0.8rem;
 		padding: 0.25rem 0.625rem;
-		background: #ecfdf5;
-		color: #065f46;
-		border: 1px solid #a7f3d0;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
+		border: 1px solid var(--color-success-border);
 		border-radius: 999px;
 	}
 
@@ -270,11 +270,11 @@
 	}
 
 	.btn--danger {
-		background: #dc2626;
-		color: #ffffff;
+		background: var(--color-danger);
+		color: var(--color-on-status);
 	}
 	.btn--danger:hover:not(:disabled) {
-		background: #b91c1c;
+		background: var(--color-danger-hover);
 	}
 	.btn--danger:disabled {
 		opacity: 0.6;

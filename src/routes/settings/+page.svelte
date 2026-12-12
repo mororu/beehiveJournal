@@ -1,5 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
+	import {
+		getThemePreference,
+		onThemeChange,
+		setThemePreference,
+		type ThemePreference,
+	} from '#lib/client/theme.js';
 	import type { ActionData, PageData } from './$types.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -7,6 +14,24 @@
 	let isSubmitting = $state(false);
 	// Reset the form fields after a successful change
 	let formEl = $state<HTMLFormElement | undefined>(undefined);
+
+	const themeOptions: { value: ThemePreference; label: string }[] = [
+		{ value: 'light', label: 'Hell' },
+		{ value: 'dark', label: 'Dunkel' },
+		{ value: 'system', label: 'System' },
+	];
+	let themePref: ThemePreference = $state('system');
+
+	onMount(() => {
+		themePref = getThemePreference();
+		// The toggle in the navigation changes the preference too
+		return onThemeChange(() => (themePref = getThemePreference()));
+	});
+
+	function chooseTheme(value: ThemePreference) {
+		themePref = value;
+		setThemePreference(value);
+	}
 </script>
 
 <svelte:head>
@@ -23,6 +48,24 @@
 		<span class="account-card__label">Angemeldet als</span>
 		<span class="account-card__value">{data.username}</span>
 	</div>
+
+	<h2 class="section-title">Darstellung</h2>
+
+	<div class="theme-choice" role="radiogroup" aria-label="Farbschema">
+		{#each themeOptions as opt (opt.value)}
+			<button
+				type="button"
+				role="radio"
+				aria-checked={themePref === opt.value}
+				class="theme-choice__option"
+				class:theme-choice__option--active={themePref === opt.value}
+				onclick={() => chooseTheme(opt.value)}
+			>
+				{opt.label}
+			</button>
+		{/each}
+	</div>
+	<p class="theme-hint">„System“ folgt der Einstellung Ihres Geräts.</p>
 
 	<h2 class="section-title">Passwort ändern</h2>
 
@@ -158,6 +201,54 @@
 		color: var(--color-text, #1a1a1a);
 	}
 
+	.theme-choice {
+		display: flex;
+		gap: 0.25rem;
+		padding: 0.25rem;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: 10px;
+	}
+
+	.theme-choice__option {
+		flex: 1;
+		min-height: 44px;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--color-text-muted);
+		background: none;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease;
+	}
+
+	.theme-choice__option:hover {
+		background: var(--color-hover);
+		color: var(--color-text);
+	}
+
+	.theme-choice__option--active,
+	.theme-choice__option--active:hover {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-weight: 600;
+	}
+
+	.theme-choice__option:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	.theme-hint {
+		margin: 0.5rem 0 1.75rem;
+		font-size: 0.8rem;
+		color: var(--color-text-muted);
+	}
+
 	.section-title {
 		font-size: 1.05rem;
 		font-weight: 700;
@@ -166,9 +257,9 @@
 	}
 
 	.form-error {
-		background: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		background: var(--color-error-bg);
+		color: var(--color-error-text);
+		border: 1px solid var(--color-error-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.9rem;
@@ -176,9 +267,9 @@
 	}
 
 	.form-success {
-		background: #ecfdf5;
-		color: #065f46;
-		border: 1px solid #a7f3d0;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
+		border: 1px solid var(--color-success-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.9rem;
@@ -223,7 +314,7 @@
 	.field-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
 	.field-input:disabled {
@@ -256,7 +347,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #fff;
+		color: var(--color-on-accent);
 	}
 
 	.btn--primary:hover:not(:disabled) {
@@ -272,7 +363,7 @@
 		font-size: 0.8rem;
 		line-height: 1.6;
 		color: var(--color-text-muted, #6b7280);
-		background: #f9fafb;
+		background: var(--color-surface-alt);
 		border: 1px dashed var(--color-border, #d1d5db);
 		border-radius: 8px;
 		padding: 0.75rem 0.875rem;

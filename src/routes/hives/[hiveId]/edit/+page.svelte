@@ -246,7 +246,7 @@
 	}
 
 	.dialog::backdrop {
-		background: rgba(0, 0, 0, 0.4);
+		background: var(--color-overlay);
 	}
 
 	.dialog__title {
@@ -309,12 +309,12 @@
 		align-items: center;
 		gap: 0.75rem;
 		flex-wrap: wrap;
-		background: #fffbeb;
-		border: 1px solid #fde68a;
+		background: var(--color-notice-bg);
+		border: 1px solid var(--color-notice-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.875rem;
-		color: #92400e;
+		color: var(--color-notice-fg);
 		margin-bottom: 1.5rem;
 	}
 
@@ -323,7 +323,7 @@
 	}
 
 	.archived-banner__error {
-		color: #dc2626;
+		color: var(--color-error-text);
 		font-weight: 500;
 	}
 
@@ -347,7 +347,7 @@
 	}
 
 	.required {
-		color: #dc2626;
+		color: var(--color-error-text);
 	}
 
 	.field-input {
@@ -369,7 +369,7 @@
 	.field-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
 	.field-input--short {
@@ -383,9 +383,9 @@
 	}
 
 	.field-error {
-		background-color: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		background-color: var(--color-error-bg);
+		color: var(--color-error-text);
+		border: 1px solid var(--color-error-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.875rem;
@@ -416,7 +416,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: #dc2626;
+		color: var(--color-error-text);
 		margin: 0 0 1rem;
 	}
 
@@ -475,7 +475,7 @@
 
 	.btn--primary {
 		background-color: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	.btn--primary:hover:not(:disabled) {
@@ -498,21 +498,21 @@
 	}
 
 	.btn--warning {
-		background-color: #d97706;
-		color: #ffffff;
+		background-color: var(--color-warn);
+		color: var(--color-on-status);
 	}
 
 	.btn--warning:hover {
-		background-color: #b45309;
+		background-color: var(--color-warn-hover);
 	}
 
 	.btn--danger {
-		background-color: #dc2626;
-		color: #ffffff;
+		background-color: var(--color-danger);
+		color: var(--color-on-status);
 	}
 
 	.btn--danger:hover:not(:disabled) {
-		background-color: #b91c1c;
+		background-color: var(--color-danger-hover);
 	}
 
 	.btn--danger:disabled {

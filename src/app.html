@@ -6,7 +6,7 @@
 		<!-- PWA manifest (Story 7.1) -->
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<!-- Theme colour — used by Android Chrome for address bar tinting -->
-		<meta name="theme-color" content="#f59e0b" />
+		<meta name="theme-color" content="#3b2a14" />
 		<!-- iOS Safari PWA meta tags -->
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,14 +18,126 @@
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
 			rel="stylesheet"
 		/>
+		<!-- Theme: apply the saved choice (or the OS setting) before first paint. The storage
+		     key and logic must match src/lib/client/theme.ts. -->
+		<script>
+			(function () {
+				var t = null;
+				try {
+					t = localStorage.getItem('theme');
+				} catch (e) {}
+				if (t !== 'light' && t !== 'dark') {
+					t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				}
+				document.documentElement.dataset.theme = t;
+				if (t === 'dark') {
+					document.querySelector('meta[name="theme-color"]').content = '#0f0c08';
+				}
+			})();
+		</script>
 		<style>
+			/* Light theme "Wabe": warm cream and parchment, dark brown title bar. */
 			:root {
-				--color-success-bg: #ecfdf5;
-				--color-success-fg: #065f46;
+				color-scheme: light;
+				--font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+				--color-bg: #f4ead7;
+				--color-surface: #fffaf0;
+				--color-surface-alt: #f8efdd;
+				--color-hover: #efe2c8;
+				--color-input-bg: #fffdf8;
+				--color-text: #3b2a14;
+				--color-text-muted: #7a6446;
+				--color-border: #e6d5b5;
+				--color-border-strong: #d6bf95;
+
+				--color-accent: #d9860b;
+				--color-accent-hover: #b86e05;
+				--color-accent-active: #9a5c04;
+				--color-accent-ring: rgba(217, 134, 11, 0.2);
+				--color-on-accent: #ffffff;
+
+				--color-titlebar-bg: #3b2a14;
+				--color-titlebar-fg: #f6c453;
+				--color-titlebar-border: transparent;
+
+				/* Status colours: health scores, delete buttons, badges */
+				--color-good: #4d7c2a;
+				--color-warn: #c47a0a;
+				--color-warn-hover: #a66506;
+				--color-bad: #b4372a;
+				--color-danger: #b4372a;
+				--color-danger-hover: #952b20;
+				--color-on-status: #ffffff;
+
+				/* Message boxes */
+				--color-error-bg: #fbe6df;
+				--color-error-text: #9b2c1f;
+				--color-error-border: #efc0b3;
+				--color-success-bg: #e6efd6;
+				--color-success-fg: #3d5f1f;
+				--color-success-border: #c5d9a9;
+				--color-notice-bg: #fdf0cf;
+				--color-notice-fg: #7a4a06;
+				--color-notice-border: #f1d58e;
+
+				--color-overlay: rgba(36, 25, 10, 0.45);
+				--color-zone-empty: #efe2c8;
+				--color-chart-grid: rgba(59, 42, 20, 0.08);
+				--color-chart-rain: rgba(37, 99, 235, 0.55);
 			}
+
+			/* Dark theme "Waldhonig": warm brown-black with a honey accent. */
+			:root[data-theme='dark'] {
+				color-scheme: dark;
+
+				--color-bg: #17130e;
+				--color-surface: #231d15;
+				--color-surface-alt: #1e1912;
+				--color-hover: #2e261b;
+				--color-input-bg: #1c1711;
+				--color-text: #f2e8d5;
+				--color-text-muted: #b1a084;
+				--color-border: #3a3022;
+				--color-border-strong: #4a3d2b;
+
+				--color-accent: #f2a72e;
+				--color-accent-hover: #ffbb4a;
+				--color-accent-active: #ffc96e;
+				--color-accent-ring: rgba(242, 167, 46, 0.25);
+				--color-on-accent: #1d1406;
+
+				--color-titlebar-bg: #0f0c08;
+				--color-titlebar-fg: #f2a72e;
+				--color-titlebar-border: #f2a72e;
+
+				--color-good: #4f8f35;
+				--color-warn: #c27f12;
+				--color-warn-hover: #d68f1c;
+				--color-bad: #c0473b;
+				--color-danger: #c0473b;
+				--color-danger-hover: #d25a4d;
+				--color-on-status: #ffffff;
+
+				--color-error-bg: #3a1a15;
+				--color-error-text: #f3a597;
+				--color-error-border: #5c2a22;
+				--color-success-bg: #1f2e17;
+				--color-success-fg: #a8d58a;
+				--color-success-border: #33502a;
+				--color-notice-bg: #3a2a0f;
+				--color-notice-fg: #f5cf85;
+				--color-notice-border: #5c431a;
+
+				--color-overlay: rgba(0, 0, 0, 0.6);
+				--color-zone-empty: #2e261b;
+				--color-chart-grid: rgba(242, 232, 213, 0.08);
+				--color-chart-rain: rgba(96, 150, 240, 0.6);
+			}
+
 			*,
 			*::before,
 			*::after {
@@ -39,6 +151,13 @@
 					-apple-system,
 					sans-serif;
 				margin: 0;
+				background-color: var(--color-bg);
+				color: var(--color-text);
+			}
+			h1,
+			h2 {
+				font-family: var(--font-heading);
+				letter-spacing: -0.01em;
 			}
 		</style>
 		%sveltekit.head%

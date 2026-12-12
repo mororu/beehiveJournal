@@ -5,6 +5,8 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import OfflineBanner from '#lib/components/OfflineBanner.svelte';
 	import PendingSyncBadge from '#lib/components/PendingSyncBadge.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { watchSystemTheme } from '#lib/client/theme.js';
 	import { registerSyncTriggers } from '#lib/client/offline/sync.js';
 	import { clearPrivateCaches } from '#lib/client/offline/caches.js';
 	import type { LayoutData } from './$types.js';
@@ -73,6 +75,9 @@
 		registerSyncTriggers();
 	});
 
+	// Follow OS light/dark changes while the theme preference is "System"
+	onMount(() => watchSystemTheme());
+
 	// Story 7.2: register the Workbox service worker built by vite-plugin-pwa.
 	// The plugin cannot inject its own registerSW.js (SvelteKit never runs
 	// transformIndexHtml), so it is registered here. sw.js only exists in production
@@ -105,21 +110,25 @@
 			<PendingSyncBadge />
 		</div>
 		<div class="nav-right">
+			<ThemeToggle />
 			<a href="/settings" class="nav-username" title="Einstellungen">{data.user.username}</a>
 			<form method="POST" action="/logout" use:enhance={handleLogout}>
 				<button class="logout-button" type="submit">Abmelden</button>
 			</form>
 		</div>
-		<button
-			class="hamburger-btn"
-			onclick={() => (menuOpen = !menuOpen)}
-			aria-label={menuOpen ? 'Menü schliessen' : 'Menü öffnen'}
-			aria-expanded={menuOpen}
-			aria-haspopup="menu"
-			aria-controls="mobile-menu-panel"
-		>
-			{menuOpen ? '✕' : '☰'}
-		</button>
+		<div class="nav-mobile-actions">
+			<button
+				class="hamburger-btn"
+				onclick={() => (menuOpen = !menuOpen)}
+				aria-label={menuOpen ? 'Menü schliessen' : 'Menü öffnen'}
+				aria-expanded={menuOpen}
+				aria-haspopup="menu"
+				aria-controls="mobile-menu-panel"
+			>
+				{menuOpen ? '✕' : '☰'}
+			</button>
+			<ThemeToggle />
+		</div>
 	</nav>
 
 	{#if menuOpen}
@@ -163,20 +172,22 @@
 		align-items: baseline;
 		gap: 0.4rem;
 		padding: 0.5rem 1.25rem;
-		background-color: var(--color-accent, #f59e0b);
+		background-color: var(--color-titlebar-bg);
+		border-bottom: 2px solid var(--color-titlebar-border);
 	}
 
 	.title-bar__domain {
 		font-size: 0.95rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--color-titlebar-fg);
 		letter-spacing: -0.01em;
 	}
 
 	.title-bar__name {
 		font-size: 0.8rem;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.8);
+		color: var(--color-titlebar-fg);
+		opacity: 0.75;
 	}
 
 	.app-nav {
@@ -214,7 +225,7 @@
 	.nav-right {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
 
 	.nav-username {
@@ -257,8 +268,16 @@
 		border-bottom: 1px solid var(--color-error-border, #fecaca);
 	}
 
-	.hamburger-btn {
+	.nav-mobile-actions {
 		display: none;
+		flex: 1;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.hamburger-btn {
+		display: flex;
+		align-items: center;
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -274,9 +293,8 @@
 		.nav-right {
 			display: none;
 		}
-		.hamburger-btn {
+		.nav-mobile-actions {
 			display: flex;
-			align-items: center;
 		}
 	}
 

@@ -98,7 +98,7 @@
 
 	.btn--primary {
 		background-color: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	.btn--primary:hover {

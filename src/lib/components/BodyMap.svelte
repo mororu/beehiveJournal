@@ -106,8 +106,8 @@
 	}
 
 	.zone {
-		fill: #f3f4f6;
-		stroke: #d1d5db;
+		fill: var(--color-zone-empty);
+		stroke: var(--color-border-strong);
 		stroke-width: 1.5;
 		cursor: pointer;
 		transition:
@@ -116,35 +116,35 @@
 	}
 
 	.zone:hover {
-		fill: #fef3c7;
-		stroke: #f59e0b;
+		fill: var(--color-notice-bg);
+		stroke: var(--color-accent);
 	}
 
 	.zone:focus {
 		outline: none;
-		stroke: #f59e0b;
+		stroke: var(--color-accent);
 		stroke-width: 2.5;
 	}
 
 	.zone--selected {
-		fill: #f59e0b;
-		stroke: #d97706;
+		fill: var(--color-accent);
+		stroke: var(--color-accent-hover);
 		stroke-width: 2;
 	}
 
 	.zone--selected:hover {
-		fill: #fbbf24;
+		fill: var(--color-accent-hover);
 	}
 
 	.zone-label {
 		font-size: 7px;
 		font-family: inherit;
-		fill: #6b7280;
+		fill: var(--color-text-muted);
 		user-select: none;
 	}
 
 	.zone-label--selected {
-		fill: #ffffff;
+		fill: var(--color-on-accent);
 		font-weight: 600;
 	}
 

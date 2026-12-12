@@ -139,7 +139,7 @@
 	}
 
 	.dialog::backdrop {
-		background: rgba(0, 0, 0, 0.4);
+		background: var(--color-overlay);
 	}
 
 	.dialog__title {
@@ -330,7 +330,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 	.btn--primary:hover {
 		background: var(--color-accent-hover, #d97706);
@@ -353,20 +353,20 @@
 	}
 
 	.btn--delete-trigger {
-		color: #dc2626;
-		border-color: #fecaca;
+		color: var(--color-error-text);
+		border-color: var(--color-error-border);
 	}
 	.btn--delete-trigger:hover {
-		background: #fef2f2;
+		background: var(--color-error-bg);
 	}
 
 	.btn--danger {
-		background: #dc2626;
-		color: #ffffff;
+		background: var(--color-danger);
+		color: var(--color-on-status);
 		border: none;
 	}
 	.btn--danger:hover:not(:disabled) {
-		background: #b91c1c;
+		background: var(--color-danger-hover);
 	}
 	.btn--danger:disabled {
 		opacity: 0.6;

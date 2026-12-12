@@ -129,7 +129,7 @@
 	}
 
 	.dialog::backdrop {
-		background: rgba(0, 0, 0, 0.4);
+		background: var(--color-overlay);
 	}
 
 	.dialog__title {
@@ -192,9 +192,9 @@
 	}
 
 	.form-error {
-		background: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		background: var(--color-error-bg);
+		color: var(--color-error-text);
+		border: 1px solid var(--color-error-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.9rem;
@@ -202,7 +202,7 @@
 	}
 
 	.form-error:focus {
-		outline: 2px solid #dc2626;
+		outline: 2px solid var(--color-danger);
 		outline-offset: 2px;
 	}
 
@@ -297,7 +297,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 	.btn--primary:hover {
 		background: var(--color-accent-hover, #d97706);
@@ -320,20 +320,20 @@
 	}
 
 	.btn--delete-trigger {
-		color: #dc2626;
-		border-color: #fecaca;
+		color: var(--color-error-text);
+		border-color: var(--color-error-border);
 	}
 	.btn--delete-trigger:hover {
-		background: #fef2f2;
+		background: var(--color-error-bg);
 	}
 
 	.btn--danger {
-		background: #dc2626;
-		color: #ffffff;
+		background: var(--color-danger);
+		color: var(--color-on-status);
 		border: none;
 	}
 	.btn--danger:hover:not(:disabled) {
-		background: #b91c1c;
+		background: var(--color-danger-hover);
 	}
 	.btn--danger:disabled {
 		opacity: 0.6;

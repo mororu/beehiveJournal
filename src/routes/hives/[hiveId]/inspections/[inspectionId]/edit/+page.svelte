@@ -200,9 +200,9 @@
 	}
 
 	.form-error {
-		background: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		background: var(--color-error-bg);
+		color: var(--color-error-text);
+		border: 1px solid var(--color-error-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.9rem;
@@ -228,13 +228,13 @@
 	}
 
 	.required {
-		color: #dc2626;
+		color: var(--color-error-text);
 	}
 
 	.inline-error {
 		display: block;
 		font-size: 0.8rem;
-		color: #dc2626;
+		color: var(--color-error-text);
 		margin-bottom: 0.375rem;
 	}
 
@@ -257,7 +257,7 @@
 	.field-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
 	.field-input:disabled {
@@ -298,19 +298,19 @@
 		border-color: var(--color-text-muted, #6b7280);
 	}
 	.score-btn--selected.score-btn--red {
-		background: #dc2626;
-		border-color: #dc2626;
-		color: #fff;
+		background: var(--color-danger);
+		border-color: var(--color-danger);
+		color: var(--color-on-status);
 	}
 	.score-btn--selected.score-btn--amber {
-		background: #d97706;
-		border-color: #d97706;
-		color: #fff;
+		background: var(--color-warn);
+		border-color: var(--color-warn);
+		color: var(--color-on-status);
 	}
 	.score-btn--selected.score-btn--green {
-		background: #16a34a;
-		border-color: #16a34a;
-		color: #fff;
+		background: var(--color-good);
+		border-color: var(--color-good);
+		color: var(--color-on-status);
 	}
 
 	/* Queen selector */
@@ -342,12 +342,12 @@
 	.queen-btn--selected {
 		background: var(--color-accent, #f59e0b);
 		border-color: var(--color-accent, #f59e0b);
-		color: #fff;
+		color: var(--color-on-accent);
 	}
 
 	/* Weather read-only */
 	.weather-readonly {
-		background: #f9fafb;
+		background: var(--color-surface-alt);
 		border: 1px solid var(--color-border, #e5e7eb);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
@@ -399,7 +399,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #fff;
+		color: var(--color-on-accent);
 	}
 	.btn--primary:hover:not(:disabled) {
 		background: var(--color-accent-hover, #d97706);
