@@ -5,7 +5,10 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let name = $state(form?.name ?? data.container.name);
-	let sizeG = $state(form?.sizeGRaw ?? String(data.container.sizeG));
+	let sizeG = $state(
+		form?.sizeGRaw ?? (data.container.isVariableWeight ? '' : String(data.container.sizeG))
+	);
+	let isVariableWeight = $state<boolean>(form?.isVariableWeight ?? data.container.isVariableWeight);
 	let isSubmitting = $state(false);
 </script>
 
@@ -49,23 +52,46 @@
 			/>
 		</div>
 
-		<div class="field">
-			<label class="field-label" for="sizeG">
-				Grösse (g) <span class="required" aria-hidden="true">*</span>
+		<div class="field field--checkbox">
+			<label class="checkbox-label">
+				<input
+					type="checkbox"
+					name="isVariableWeight"
+					bind:checked={isVariableWeight}
+					disabled={isSubmitting || data.isReferenced}
+				/>
+				<span>Variables Gewicht (z.B. Wabenhonig)</span>
 			</label>
-			<input
-				class="field-input"
-				type="number"
-				id="sizeG"
-				name="sizeG"
-				min="1"
-				max="5000"
-				step="1"
-				bind:value={sizeG}
-				required
-				disabled={isSubmitting}
-			/>
+			{#if data.isReferenced}
+				<!-- Disabled checkboxes are not submitted — mirror the value so the server sees it. -->
+				{#if isVariableWeight}<input type="hidden" name="isVariableWeight" value="on" />{/if}
+				<span class="field-hint">
+					Kann nicht geändert werden, da Verkäufe diesen Behälter verwenden.
+				</span>
+			{:else}
+				<span class="field-hint">Das Gewicht wird bei jedem Verkauf in Gramm erfasst.</span>
+			{/if}
 		</div>
+
+		{#if !isVariableWeight}
+			<div class="field">
+				<label class="field-label" for="sizeG">
+					Grösse (g) <span class="required" aria-hidden="true">*</span>
+				</label>
+				<input
+					class="field-input"
+					type="number"
+					id="sizeG"
+					name="sizeG"
+					min="1"
+					max="5000"
+					step="1"
+					bind:value={sizeG}
+					required
+					disabled={isSubmitting}
+				/>
+			</div>
+		{/if}
 
 		<div class="form-actions">
 			<a href="/honey/containers" class="btn btn--ghost">Abbrechen</a>
@@ -153,6 +179,33 @@
 	.field-input:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
+	}
+
+	.field--checkbox {
+		margin-bottom: 1.25rem;
+	}
+
+	.checkbox-label {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-height: 44px;
+		font-size: 0.95rem;
+		color: var(--color-text, #1a1a1a);
+		cursor: pointer;
+	}
+
+	.checkbox-label input {
+		width: 20px;
+		height: 20px;
+		accent-color: var(--color-accent, #f59e0b);
+	}
+
+	.field-hint {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--color-text-muted, #6b7280);
+		margin-top: 0.25rem;
 	}
 
 	.form-actions {

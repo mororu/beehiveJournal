@@ -85,6 +85,20 @@
       "when": 1797021730074,
       "tag": "0011_warm_hammerhead",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797062344918,
+      "tag": "0012_chubby_loners",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797062991860,
+      "tag": "0013_tan_maestro",
+      "breakpoints": true
     }
   ]
 }

@@ -133,10 +133,14 @@ export const honeyHarvests = sqliteTable(
 // Editable list of honey container types used for sales (e.g. "500g Glas").
 // `sizeG` is the container capacity in grams. Total sale kg is derived at
 // read time as `sale.amount × containerSize.sizeG / 1000` — never stored.
+// Exception: `isVariableWeight` containers (e.g. "Wabenhonig") have no fixed
+// size (`sizeG = 0`); each sale stores its actual total weight in
+// `honey_sales.weight_g` instead. See saleGrams() in queries/honeySales.ts.
 export const containerSizes = sqliteTable('container_sizes', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	name: text('name').notNull(), // max 60 chars enforced at app layer
-	sizeG: integer('size_g').notNull(), // grams, 1..5000 enforced at app layer
+	sizeG: integer('size_g').notNull(), // grams, 1..5000 enforced at app layer; 0 when variable weight
+	isVariableWeight: integer('is_variable_weight', { mode: 'boolean' }).notNull().default(false),
 	createdAt: integer('created_at').notNull(), // Unix epoch
 	updatedAt: integer('updated_at').notNull(), // Unix epoch
 });
@@ -158,6 +162,13 @@ export const honeySales = sqliteTable('honey_sales', {
 		.references(() => containerSizes.id, { onDelete: 'restrict' }),
 	soldAt: integer('sold_at').notNull(), // Unix epoch seconds (local noon)
 	amount: integer('amount').notNull(), // count of containers, 1..10000
+	// Total grams sold — set only for variable-weight containers (Wabenhonig),
+	// 1..100000 enforced at app layer; null for fixed-size containers.
+	weightG: integer('weight_g'),
+	// When false the sale does NOT reduce the lot's remaining amount — used for
+	// Wabenhonig, whose weight includes wax and was never part of the harvest kg.
+	// Sales statistics still count the sale's grams.
+	deductFromHarvest: integer('deduct_from_harvest', { mode: 'boolean' }).notNull().default(true),
 	customerName: text('customer_name').notNull(), // max 200 chars enforced at app layer
 	priceChf: real('price_chf'), // nullable — null when isGift = true; else >= 0
 	isGift: integer('is_gift', { mode: 'boolean' }).notNull().default(false),

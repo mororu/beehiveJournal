@@ -11,6 +11,8 @@ const MAX_CUSTOMER_LEN = 200;
 const MAX_NOTES_LEN = 2000;
 const MIN_AMOUNT = 1;
 const MAX_AMOUNT = 10000;
+const MIN_WEIGHT_G = 1;
+const MAX_WEIGHT_G = 100000;
 const MIN_SOLD_AT = Math.floor(new Date(2000, 0, 1, 12).getTime() / 1000);
 
 type Raw = {
@@ -18,6 +20,8 @@ type Raw = {
 	containerSizeIdRaw: string;
 	soldAtRaw: string;
 	amountRaw: string;
+	weightGRaw: string;
+	deductFromHarvest: boolean;
 	customerName: string;
 	priceChfRaw: string;
 	isGift: boolean;
@@ -47,6 +51,11 @@ export const actions: Actions = {
 			containerSizeIdRaw: ((data.get('containerSizeId') as string | null) ?? '').trim(),
 			soldAtRaw: ((data.get('soldAt') as string | null) ?? '').trim(),
 			amountRaw: ((data.get('amount') as string | null) ?? '').trim(),
+			weightGRaw: ((data.get('weightG') as string | null) ?? '').trim(),
+			// The checkbox is only rendered (next to weightG) for Wabenhonig; keep the
+			// default "checked" when it was not on the page, so a failed re-render
+			// after switching container does not silently untick it.
+			deductFromHarvest: data.has('weightG') ? data.get('deductFromHarvest') === 'on' : true,
 			customerName: ((data.get('customerName') as string | null) ?? '').trim(),
 			priceChfRaw: ((data.get('priceChf') as string | null) ?? '').trim(),
 			isGift,
@@ -68,7 +77,8 @@ export const actions: Actions = {
 		if (!getHarvestEntriesWithRemaining().some((h) => h.id === harvestId)) {
 			return failWith(raw, 'Los existiert nicht');
 		}
-		if (!getContainerSizes().some((c) => c.id === containerSizeId)) {
+		const container = getContainerSizes().find((c) => c.id === containerSizeId);
+		if (!container) {
 			return failWith(raw, 'Behältergrösse existiert nicht');
 		}
 
@@ -88,6 +98,26 @@ export const actions: Actions = {
 		if (!Number.isFinite(amount) || amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
 			return failWith(raw, `Anzahl muss zwischen ${MIN_AMOUNT} und ${MAX_AMOUNT} liegen`);
 		}
+
+		// Variable-weight containers (Wabenhonig) need the actual total weight;
+		// for fixed sizes it is derived from amount × size and never stored.
+		let weightG: number | null = null;
+		if (container.isVariableWeight) {
+			if (!raw.weightGRaw) {
+				return failWith(raw, 'Gewicht ist erforderlich');
+			}
+			const parsed = Number(raw.weightGRaw);
+			if (!Number.isInteger(parsed) || parsed < MIN_WEIGHT_G || parsed > MAX_WEIGHT_G) {
+				return failWith(
+					raw,
+					`Gewicht muss eine ganze Zahl zwischen ${MIN_WEIGHT_G} und ${MAX_WEIGHT_G} g sein`
+				);
+			}
+			weightG = parsed;
+		}
+		// Only Wabenhonig may skip the harvest deduction (its weight includes wax);
+		// fixed-size containers always reduce the lot's remaining amount.
+		const deductFromHarvest = container.isVariableWeight ? raw.deductFromHarvest : true;
 
 		if (!raw.customerName) {
 			return failWith(raw, 'Kundenname ist erforderlich');
@@ -123,6 +153,8 @@ export const actions: Actions = {
 			containerSizeId,
 			soldAt,
 			amount,
+			weightG,
+			deductFromHarvest,
 			customerName: raw.customerName,
 			isGift,
 			priceChf,

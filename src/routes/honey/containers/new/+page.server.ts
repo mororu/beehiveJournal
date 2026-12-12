@@ -13,28 +13,36 @@ export const actions: Actions = {
 		const data = await request.formData();
 		const name = ((data.get('name') as string | null) ?? '').trim();
 		const sizeGRaw = ((data.get('sizeG') as string | null) ?? '').trim();
+		const isVariableWeight = data.get('isVariableWeight') === 'on';
 
 		if (!name) {
-			return fail(400, { error: 'Name ist erforderlich', name, sizeGRaw });
+			return fail(400, { error: 'Name ist erforderlich', name, sizeGRaw, isVariableWeight });
 		}
 		if (name.length > MAX_NAME_LEN) {
 			return fail(400, {
 				error: `Name darf höchstens ${MAX_NAME_LEN} Zeichen enthalten`,
 				name,
 				sizeGRaw,
+				isVariableWeight,
 			});
 		}
 
-		const sizeG = parseInt(sizeGRaw, 10);
-		if (!Number.isFinite(sizeG) || sizeG < MIN_SIZE_G || sizeG > MAX_SIZE_G) {
-			return fail(400, {
-				error: `Grösse muss zwischen ${MIN_SIZE_G} und ${MAX_SIZE_G} g liegen`,
-				name,
-				sizeGRaw,
-			});
+		// Variable-weight containers (Wabenhonig) have no fixed size — the weight
+		// is entered per sale instead.
+		let sizeG = 0;
+		if (!isVariableWeight) {
+			sizeG = parseInt(sizeGRaw, 10);
+			if (!Number.isFinite(sizeG) || sizeG < MIN_SIZE_G || sizeG > MAX_SIZE_G) {
+				return fail(400, {
+					error: `Grösse muss zwischen ${MIN_SIZE_G} und ${MAX_SIZE_G} g liegen`,
+					name,
+					sizeGRaw,
+					isVariableWeight,
+				});
+			}
 		}
 
-		createContainerSize({ name, sizeG });
+		createContainerSize({ name, sizeG, isVariableWeight });
 		redirect(302, '/honey/containers');
 	},
 };

@@ -76,7 +76,9 @@
 					<div class="sale-card__main">
 						<div class="sale-card__info">
 							<span class="sale-card__amount">
-								{sale.amount} × {sale.containerName}
+								{sale.amount} × {sale.containerName}{sale.weightG !== null
+									? ` (${sale.weightG} g)`
+									: ''}
 							</span>
 							<span class="sale-card__customer">{sale.customerName}</span>
 							{#if sale.isGift}
