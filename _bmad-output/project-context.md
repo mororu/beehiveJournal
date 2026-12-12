@@ -150,15 +150,25 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **German UI throughout** — all user-facing text (labels, buttons, nav items,
   empty states, error messages, page titles) must be in German. `<html lang="de">`.
 - **CSS custom properties for all colours** — never hardcode hex values in
-  component `<style>` blocks. Use:
-  - `--color-accent: #f59e0b` (amber — primary CTA, title bar)
-  - `--color-accent-hover: #d97706`
-  - `--color-text: #1a1a1a`
-  - `--color-text-muted: #6b7280`
-  - `--color-border: #e5e7eb`
-  - `--color-surface: #ffffff`
-  - `--color-hover: #f3f4f6`
-  - `--color-bg: #f3f4f6`
+  component `<style>` blocks. All tokens are defined in `src/app.html`, twice:
+  `:root` = light theme "Wabe" (warm cream), `:root[data-theme='dark']` = dark
+  theme "Waldhonig" (warm brown-black). A new token must be added to both.
+  Main groups:
+  - surfaces/text: `--color-bg`, `--color-surface`, `--color-surface-alt`,
+    `--color-hover`, `--color-input-bg`, `--color-text`, `--color-text-muted`,
+    `--color-border`, `--color-border-strong`
+  - accent (honey): `--color-accent`, `--color-accent-hover`, `--color-accent-ring`;
+    text on an accent background uses `--color-on-accent` (dark in the dark theme)
+  - status: `--color-good` / `--color-warn` / `--color-bad`, `--color-danger(-hover)`;
+    text on these uses `--color-on-status`
+  - message boxes: `--color-error-*`, `--color-success-*`, `--color-notice-*`
+  - title bar: `--color-titlebar-bg/fg/border`; modal backdrop: `--color-overlay`
+- **Light/dark theme** — the choice (Hell/Dunkel/System) is stored in
+  `localStorage['theme']`; an inline script in `app.html` sets `data-theme` on
+  `<html>` before first paint. Runtime helpers live in `#lib/client/theme.js`.
+  Chart.js can't read CSS variables: charts take colours from `chartColors()` and
+  rebuild on `onThemeChange()`. SVG fills that must follow the theme are set via
+  `style:fill`, not the `fill` attribute.
 - **Scoped styles** — all component CSS lives in `<style>` blocks (scoped by
   default in Svelte). No global stylesheet exists beyond `app.html` resets.
 - **Font** — Inter loaded from Google Fonts in `app.html`. Already available

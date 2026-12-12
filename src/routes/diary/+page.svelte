@@ -160,7 +160,7 @@
 	}
 
 	.dialog::backdrop {
-		background: rgba(0, 0, 0, 0.4);
+		background: var(--color-overlay);
 	}
 
 	.dialog__title {
@@ -232,7 +232,7 @@
 	.search-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
 	.empty-state {
@@ -303,9 +303,9 @@
 	.weather-chip {
 		font-size: 0.75rem;
 		padding: 0.125rem 0.5rem;
-		background: #ecfdf5;
-		color: #065f46;
-		border: 1px solid #a7f3d0;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
+		border: 1px solid var(--color-success-border);
 		border-radius: 999px;
 	}
 
@@ -349,7 +349,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 	.btn--primary:hover {
 		background: var(--color-accent-hover, #d97706);
@@ -372,20 +372,20 @@
 	}
 
 	.btn--delete-trigger {
-		color: #dc2626;
-		border-color: #fecaca;
+		color: var(--color-error-text);
+		border-color: var(--color-error-border);
 		flex-shrink: 0;
 	}
 	.btn--delete-trigger:hover {
-		background: #fef2f2;
+		background: var(--color-error-bg);
 	}
 
 	.btn--danger {
-		background: #dc2626;
-		color: #ffffff;
+		background: var(--color-danger);
+		color: var(--color-on-status);
 	}
 	.btn--danger:hover:not(:disabled) {
-		background: #b91c1c;
+		background: var(--color-danger-hover);
 	}
 	.btn--danger:disabled {
 		opacity: 0.6;

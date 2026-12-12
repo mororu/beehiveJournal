@@ -19,7 +19,8 @@
 	const perZone = $derived(split.perZone);
 	const unmatched = $derived(split.unmatched);
 
-	const ZERO_FILL = '#f3f4f6';
+	// A CSS value (set via style=, not the fill attribute) so it follows the light/dark theme
+	const ZERO_FILL = 'var(--color-zone-empty)';
 	/** Amber ramp, lightest → darkest. Sliced from the end when fewer steps survive. */
 	const RAMP = ['#fef3c7', '#fcd34d', '#f59e0b', '#d97706'];
 	/** Fills dark enough that a text label on top must switch to white. */
@@ -82,7 +83,7 @@
 			{#each BODY_ZONES as zone (zone.id)}
 				{@const count = perZone.get(zone.id) ?? 0}
 				{#if zone.shape === 'circle'}
-					<circle cx={zone.cx} cy={zone.cy} r={zone.r} class="zone" fill={fillFor(count)}>
+					<circle cx={zone.cx} cy={zone.cy} r={zone.r} class="zone" style:fill={fillFor(count)}>
 						<title>{zone.label}: {plural(count)}</title>
 					</circle>
 				{:else}
@@ -93,7 +94,7 @@
 						height={zone.height}
 						rx={zone.rx}
 						class="zone"
-						fill={fillFor(count)}
+						style:fill={fillFor(count)}
 					>
 						<title>{zone.label}: {plural(count)}</title>
 					</rect>
@@ -102,12 +103,15 @@
 
 			<!-- Text labels inside zones (non-interactive) -->
 			{#each BODY_ZONE_TEXT_LABELS as lbl (lbl.id)}
-				{@const onDark = DARK_FILLS.includes(fillFor(perZone.get(lbl.id) ?? 0))}
+				{@const fill = fillFor(perZone.get(lbl.id) ?? 0)}
+				{@const onDark = DARK_FILLS.includes(fill)}
+				{@const onRamp = fill !== ZERO_FILL && !onDark}
 				<text
 					x={lbl.x}
 					y={lbl.y}
 					class="zone-label"
 					class:zone-label--on-dark={onDark}
+					class:zone-label--on-ramp={onRamp}
 					text-anchor="middle"
 					dominant-baseline="middle"
 					transform={lbl.rotate ? `rotate(${lbl.rotate}, ${lbl.x}, ${lbl.y})` : undefined}
@@ -174,6 +178,11 @@
 	.zone-label--on-dark {
 		fill: #ffffff;
 		font-weight: 600;
+	}
+
+	/* The light ramp shades are the same in both themes, so their label stays dark */
+	.zone-label--on-ramp {
+		fill: #3b2a14;
 	}
 
 	.legend {

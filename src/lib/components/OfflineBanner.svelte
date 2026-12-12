@@ -15,9 +15,9 @@
 		top: 0;
 		z-index: 50;
 		/* Story 7.3 AC7: amber/yellow theme-consistent background */
-		background-color: #fef08a;
-		color: #713f12;
-		border-bottom: 1px solid #fde047;
+		background-color: var(--color-notice-bg);
+		color: var(--color-notice-fg);
+		border-bottom: 1px solid var(--color-notice-border);
 		padding: 0.5rem 1.25rem;
 		font-size: 0.85rem;
 		font-weight: 500;

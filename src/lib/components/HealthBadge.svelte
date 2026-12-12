@@ -37,19 +37,19 @@
 		border-radius: 50%;
 		font-size: 0.8rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--color-on-status);
 		flex-shrink: 0;
 	}
 
 	.badge--red {
-		background-color: #dc2626;
+		background-color: var(--color-danger);
 	}
 
 	.badge--amber {
-		background-color: #d97706;
+		background-color: var(--color-warn);
 	}
 
 	.badge--green {
-		background-color: #16a34a;
+		background-color: var(--color-good);
 	}
 </style>

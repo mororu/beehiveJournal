@@ -298,7 +298,7 @@
 	.photo-error {
 		display: block;
 		font-size: 0.8rem;
-		color: #dc2626;
+		color: var(--color-error-text);
 		margin-bottom: 0.5rem;
 	}
 
@@ -333,7 +333,7 @@
 		height: 22px;
 		border-radius: 50%;
 		background: rgba(0, 0, 0, 0.55);
-		color: #fff;
+		color: var(--color-on-status);
 		border: none;
 		cursor: pointer;
 		font-size: 1rem;
@@ -377,7 +377,7 @@
 
 	.photo-btn:hover:not(:disabled) {
 		border-color: var(--color-accent, #f59e0b);
-		background: #fffbeb;
+		background: var(--color-notice-bg);
 	}
 
 	.photo-btn:disabled {

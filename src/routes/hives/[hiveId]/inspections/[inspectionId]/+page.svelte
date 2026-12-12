@@ -221,7 +221,7 @@
 	}
 
 	.dialog::backdrop {
-		background: rgba(0, 0, 0, 0.4);
+		background: var(--color-overlay);
 	}
 
 	.dialog__title {
@@ -356,18 +356,18 @@
 	}
 
 	.queen-status--seen {
-		background: #ecfdf5;
-		color: #065f46;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
 	}
 
 	.queen-status--not_seen {
-		background: #f3f4f6;
-		color: #374151;
+		background: var(--color-hover);
+		color: var(--color-text);
 	}
 
 	.queen-status--cells_present {
-		background: #fffbeb;
-		color: #92400e;
+		background: var(--color-notice-bg);
+		color: var(--color-notice-fg);
 	}
 
 	/* ── Note cards ── */
@@ -381,7 +381,7 @@
 
 	.note-card--next {
 		border-color: var(--color-accent, #f59e0b);
-		background: #fffbeb;
+		background: var(--color-notice-bg);
 	}
 
 	.note-card__heading {
@@ -394,7 +394,7 @@
 	}
 
 	.note-card--next .note-card__heading {
-		color: #92400e;
+		color: var(--color-notice-fg);
 	}
 
 	.note-card__body {
@@ -497,22 +497,22 @@
 	}
 
 	.btn--delete-trigger {
-		color: #dc2626;
-		border-color: #fecaca;
+		color: var(--color-error-text);
+		border-color: var(--color-error-border);
 	}
 
 	.btn--delete-trigger:hover {
-		background-color: #fef2f2;
+		background-color: var(--color-error-bg);
 	}
 
 	.btn--danger {
-		background-color: #dc2626;
-		color: #ffffff;
+		background-color: var(--color-danger);
+		color: var(--color-on-status);
 		border: none;
 	}
 
 	.btn--danger:hover:not(:disabled) {
-		background-color: #b91c1c;
+		background-color: var(--color-danger-hover);
 	}
 
 	.btn--danger:disabled {

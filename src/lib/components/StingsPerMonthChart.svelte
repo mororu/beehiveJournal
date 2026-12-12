@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import type { Chart as ChartType } from 'chart.js';
+	import { chartColors, onThemeChange } from '#lib/client/theme.js';
 	// import type is mandatory: verbatimModuleSyntax would emit a value import and
 	// SvelteKit hard-fails any client-side import of #lib/server/*
 	import type { StingMonthBucket } from '#lib/server/db/queries/stings.js';
@@ -46,6 +47,12 @@
 		// chart component has registered it.
 		Chart.register(BarElement, BarController, LinearScale, CategoryScale, Tooltip);
 
+		// Chart.js can't consume CSS variables — read the theme's colours at init time;
+		// the chart is rebuilt on theme change (see onMount).
+		const c = chartColors();
+		Chart.defaults.color = c.text;
+		Chart.defaults.borderColor = c.grid;
+
 		chartInstance = new Chart(canvas, {
 			type: 'bar',
 			data: {
@@ -53,8 +60,8 @@
 				datasets: [
 					{
 						data: buckets.map((b) => b.count),
-						backgroundColor: '#f59e0b',
-						hoverBackgroundColor: '#d97706',
+						backgroundColor: c.accent,
+						hoverBackgroundColor: c.accentHover,
 						borderWidth: 0,
 						borderRadius: 4,
 					},
@@ -68,7 +75,7 @@
 					y: {
 						beginAtZero: true,
 						ticks: { precision: 0, font: { size: 10 } },
-						grid: { color: 'rgba(0,0,0,0.06)' },
+						grid: { color: c.grid },
 					},
 					x: {
 						ticks: { font: { size: 10 }, maxRotation: 45, maxTicksLimit: 12 },
@@ -100,6 +107,12 @@
 
 	onMount(() => {
 		initChart();
+		// Rebuild with the new theme's colours when the user switches light/dark
+		return onThemeChange(() => {
+			chartInstance?.destroy();
+			chartInstance = null;
+			initChart();
+		});
 	});
 
 	onDestroy(() => {

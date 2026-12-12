@@ -295,8 +295,8 @@
 		bottom: 1.5rem;
 		left: 50%;
 		transform: translateX(-50%);
-		background: #16a34a;
-		color: #ffffff;
+		background: var(--color-good);
+		color: var(--color-on-status);
 		font-size: 0.9rem;
 		font-weight: 600;
 		padding: 0.625rem 1.25rem;
@@ -421,7 +421,7 @@
 	.filter-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 2px var(--color-accent-ring);
 	}
 
 	.filter-clear {
@@ -525,7 +525,7 @@
 	.inspection-card:hover,
 	.inspection-card:focus-visible {
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 		outline: none;
 	}
 
@@ -555,7 +555,7 @@
 	.weather-chip {
 		font-size: 0.75rem;
 		color: var(--color-text-muted, #6b7280);
-		background: #f3f4f6;
+		background: var(--color-hover);
 		padding: 0.15rem 0.5rem;
 		border-radius: 99px;
 		white-space: nowrap;
@@ -570,16 +570,16 @@
 	}
 
 	.queen-chip--seen {
-		background: #ecfdf5;
-		color: #065f46;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
 	}
 	.queen-chip--not_seen {
-		background: #f3f4f6;
-		color: #374151;
+		background: var(--color-hover);
+		color: var(--color-text);
 	}
 	.queen-chip--cells_present {
-		background: #fffbeb;
-		color: #92400e;
+		background: var(--color-notice-bg);
+		color: var(--color-notice-fg);
 	}
 
 	.inspection-card__notes {
@@ -667,7 +667,7 @@
 	.todo-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 2px var(--color-accent-ring);
 	}
 
 	.todos-empty {
@@ -720,7 +720,7 @@
 		transition:
 			border-color 0.15s ease,
 			background-color 0.15s ease;
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	.todo-checkbox:hover {
@@ -768,8 +768,8 @@
 	}
 
 	.todo-delete-btn:hover {
-		background: #fee2e2;
-		color: #dc2626;
+		background: var(--color-error-bg);
+		color: var(--color-error-text);
 	}
 
 	/* ── Buttons ── */
@@ -790,7 +790,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 	.btn--primary:hover {
 		background: var(--color-accent-hover, #d97706);

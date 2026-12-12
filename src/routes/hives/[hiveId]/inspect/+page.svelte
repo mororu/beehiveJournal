@@ -413,9 +413,9 @@
 	}
 
 	.form-offline-saved {
-		background: #ecfdf5;
-		color: #065f46;
-		border: 1px solid #a7f3d0;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
+		border: 1px solid var(--color-success-border);
 		border-radius: 8px;
 		padding: 0.875rem 1rem;
 		font-size: 0.9rem;
@@ -430,15 +430,15 @@
 
 	.offline-saved__link {
 		font-size: 0.875rem;
-		color: #065f46;
+		color: var(--color-success-fg);
 		font-weight: 600;
 		text-decoration: underline;
 	}
 
 	.form-error {
-		background-color: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		background-color: var(--color-error-bg);
+		color: var(--color-error-text);
+		border: 1px solid var(--color-error-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.9rem;
@@ -465,13 +465,13 @@
 	}
 
 	.required {
-		color: #dc2626;
+		color: var(--color-error-text);
 	}
 
 	.inline-error {
 		display: block;
 		font-size: 0.8rem;
-		color: #dc2626;
+		color: var(--color-error-text);
 		margin-bottom: 0.375rem;
 	}
 
@@ -494,7 +494,7 @@
 	.field-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
 	.field-input:disabled {
@@ -546,21 +546,21 @@
 	}
 
 	.score-btn--selected.score-btn--red {
-		background-color: #dc2626;
-		border-color: #dc2626;
-		color: #ffffff;
+		background-color: var(--color-danger);
+		border-color: var(--color-danger);
+		color: var(--color-on-status);
 	}
 
 	.score-btn--selected.score-btn--amber {
-		background-color: #d97706;
-		border-color: #d97706;
-		color: #ffffff;
+		background-color: var(--color-warn);
+		border-color: var(--color-warn);
+		color: var(--color-on-status);
 	}
 
 	.score-btn--selected.score-btn--green {
-		background-color: #16a34a;
-		border-color: #16a34a;
-		color: #ffffff;
+		background-color: var(--color-good);
+		border-color: var(--color-good);
+		color: var(--color-on-status);
 	}
 
 	/* ── Queen status selector ── */
@@ -593,7 +593,7 @@
 	.queen-btn--selected {
 		background-color: var(--color-accent, #f59e0b);
 		border-color: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	/* ── Weather ── */
@@ -611,14 +611,14 @@
 	}
 
 	.weather-badge--loading {
-		background: #f3f4f6;
+		background: var(--color-hover);
 		color: var(--color-text-muted, #6b7280);
 	}
 
 	.weather-badge--ready {
-		background: #ecfdf5;
-		color: #065f46;
-		border: 1px solid #a7f3d0;
+		background: var(--color-success-bg);
+		color: var(--color-success-fg);
+		border: 1px solid var(--color-success-border);
 	}
 
 	.weather-badge__temp {
@@ -627,7 +627,7 @@
 	}
 
 	.weather-badge--unavailable {
-		background: #f9fafb;
+		background: var(--color-surface-alt);
 		color: var(--color-text-muted, #6b7280);
 		border: 1px dashed var(--color-border, #d1d5db);
 		font-size: 0.825rem;
@@ -638,8 +638,8 @@
 		display: inline-block;
 		width: 14px;
 		height: 14px;
-		border: 2px solid #d1d5db;
-		border-top-color: #6b7280;
+		border: 2px solid var(--color-border);
+		border-top-color: var(--color-text-muted);
 		border-radius: 50%;
 		animation: spin 0.7s linear infinite;
 		flex-shrink: 0;
@@ -655,7 +655,7 @@
 	.photo-offline-note {
 		font-size: 0.825rem;
 		color: var(--color-text-muted, #6b7280);
-		background: #f9fafb;
+		background: var(--color-surface-alt);
 		border: 1px dashed var(--color-border, #d1d5db);
 		border-radius: 8px;
 		padding: 0.625rem 0.875rem;
@@ -691,7 +691,7 @@
 
 	.btn--primary {
 		background-color: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 
 	.btn--primary:hover:not(:disabled) {

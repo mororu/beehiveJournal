@@ -6,8 +6,8 @@
 	"orientation": "portrait",
 	"start_url": "/hives",
 	"scope": "/",
-	"theme_color": "#f59e0b",
-	"background_color": "#fefce8",
+	"theme_color": "#3b2a14",
+	"background_color": "#f4ead7",
 	"lang": "en",
 	"icons": [
 		{

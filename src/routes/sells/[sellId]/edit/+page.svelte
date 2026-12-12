@@ -314,9 +314,9 @@
 	}
 
 	.form-error {
-		background: #fef2f2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		background: var(--color-error-bg);
+		color: var(--color-error-text);
+		border: 1px solid var(--color-error-border);
 		border-radius: 8px;
 		padding: 0.75rem 1rem;
 		font-size: 0.9rem;
@@ -369,7 +369,7 @@
 	}
 
 	.required {
-		color: #dc2626;
+		color: var(--color-error-text);
 	}
 
 	.field-input {
@@ -388,7 +388,7 @@
 	.field-input:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
 	.field-input:disabled {
@@ -413,9 +413,9 @@
 
 	.over-sell-warning {
 		font-size: 0.85rem;
-		color: #92400e;
-		background: #fef3c7;
-		border: 1px solid #fde68a;
+		color: var(--color-notice-fg);
+		background: var(--color-notice-bg);
+		border: 1px solid var(--color-notice-border);
 		border-radius: 8px;
 		padding: 0.6rem 0.75rem;
 		margin: 0 0 1.25rem;
@@ -448,7 +448,7 @@
 
 	.btn--primary {
 		background: var(--color-accent, #f59e0b);
-		color: #ffffff;
+		color: var(--color-on-accent);
 	}
 	.btn--primary:hover:not(:disabled) {
 		background: var(--color-accent-hover, #d97706);

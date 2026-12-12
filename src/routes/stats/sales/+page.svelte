@@ -374,7 +374,7 @@
 	.filter-select:focus {
 		outline: none;
 		border-color: var(--color-accent, #f59e0b);
-		box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+		box-shadow: 0 0 0 2px var(--color-accent-ring);
 	}
 
 	/* ── KPI tiles ── */
