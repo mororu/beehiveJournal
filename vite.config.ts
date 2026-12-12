@@ -3,7 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
-import { API_HIVES_CACHE, PAGES_CACHE } from './src/lib/pwaCacheNames.ts';
+import { API_HIVES_CACHE, APP_ASSETS_CACHE, PAGES_CACHE } from './src/lib/pwaCacheNames.js';
 
 /**
  * vite-plugin-pwa decides whether it is in the client build by reading the global
@@ -70,6 +70,11 @@ export default defineConfig(({ mode }) => {
 					skipWaiting: true,
 					clientsClaim: true,
 
+					// Activating removes the previous build's files from the precache, while
+					// cached pages and open tabs may still need them. This script copies them
+					// into APP_ASSETS_CACHE on install (served by the CacheFirst rule below).
+					importScripts: ['sw-keep-assets.js'],
+
 					// Glob patterns matched against the Vite build output
 					globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
 
@@ -108,6 +113,16 @@ export default defineConfig(({ mode }) => {
 								cacheableResponse: {
 									statuses: [0, 200],
 								},
+							},
+						},
+						// App files of earlier builds (see static/sw-keep-assets.js). Files of the
+						// current build are answered by the precache before this rule is reached.
+						{
+							urlPattern: ({ url, sameOrigin }) =>
+								sameOrigin && url.pathname.startsWith('/_app/immutable/'),
+							handler: 'CacheFirst',
+							options: {
+								cacheName: APP_ASSETS_CACHE,
 							},
 						},
 						// Story 7.2 AC6: Open-Meteo is NetworkOnly — weather must be fresh

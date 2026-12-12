@@ -7,7 +7,8 @@
 	// (A failed client-side navigation normally doesn't end here: because the root
 	// layout has a server load, SvelteKit falls back to a full page load, which the
 	// service worker answers from its page cache when offline.)
-	// No automatic reload: after a failed form submission that could discard input.
+	// Also shown when a form submission fails (e.g. offline), so the text covers unsaved
+	// changes too. No automatic reload: after a failed form submission that could discard input.
 
 	const notFound = $derived(page.status === 404);
 </script>
@@ -23,12 +24,16 @@
 	{:else if !$isOnline}
 		<h1>Keine Verbindung</h1>
 		<p>
-			Diese Seite ist offline nicht verfügbar. Seiten, die Sie online schon einmal geöffnet haben,
-			lassen sich auch offline laden.
+			Ohne Verbindung konnte die Seite nicht geladen oder Ihre Änderung nicht gespeichert werden.
+			Bitte versuchen Sie es erneut, sobald Sie wieder verbunden sind.
 		</p>
+		<p>Seiten, die Sie online schon einmal geöffnet haben, lassen sich auch offline öffnen.</p>
 	{:else}
-		<h1>Seite konnte nicht geladen werden</h1>
-		<p>Bitte prüfen Sie Ihre Verbindung und laden Sie die Seite neu.</p>
+		<h1>Etwas ist schiefgelaufen</h1>
+		<p>
+			Die Seite konnte nicht geladen oder Ihre Änderung nicht gespeichert werden. Bitte prüfen Sie
+			Ihre Verbindung und versuchen Sie es erneut.
+		</p>
 	{/if}
 
 	<div class="actions">
