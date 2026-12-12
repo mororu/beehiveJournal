@@ -1,6 +1,15 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { clearPrivateCaches } from '#lib/client/offline/caches.js';
 	import type { ActionData } from './$types.js';
+
+	// Reaching the login page means there is no valid session: logged out, expired,
+	// or revoked from another device (password change). Drop cached private pages and
+	// API data so they can't be read offline on this device.
+	onMount(() => {
+		void clearPrivateCaches();
+	});
 
 	// Svelte 5 runes: receive action data from the server action
 	let { form }: { form: ActionData } = $props();
