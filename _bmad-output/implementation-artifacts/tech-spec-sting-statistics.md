@@ -163,7 +163,7 @@ Both are synchronous — `better-sqlite3` returns values directly and query help
 
 **6. URL-driven filter state.**
 `/stings` is the model: `+page.server.ts:15-21` reads `url.searchParams.get('hiveId')`, `parseInt`s
-it and calls `error(400, 'Invalid hiveId filter')` on `NaN` — note the **string** form, not the
+it and calls `error(400, 'Ungültiger Bienenstock-Filter')` on `NaN` — note the **string** form, not the
 object form. `+page.svelte:26-29` reacts to `<select onchange>` with
 `goto(url, { replaceState: true })`. The load function returns the active filter so the `<select>`
 can be re-synced after reload.
@@ -307,7 +307,7 @@ investigation. Decisions 11–14 were added or corrected after the adversarial r
 12. **Invalid `?year=` returns 400** — matching the `?hiveId=` precedent on `/stings`, which uses
     the **string** form `error(400, '…')` in a page load (the `error(400, { message })` rule in
     `project-context.md:49-50` is scoped to API routes). The message is German because it is
-    user-facing; the existing precedent is mixed (`'Invalid hiveId filter'` vs
+    user-facing, matching the existing precedent (`'Ungültiger Bienenstock-Filter'`,
     `'Ernte nicht gefunden'`). Validation is strict — `/^\d{4}$/` plus a 2000–2100 range — so
     `?year=2025abc`, `?year=-4` and `?year=999999` are all rejected rather than silently coerced.
 13. **Heatmap steps adapt to the data** — with a half-season of data `max` is often 1 or 2, which

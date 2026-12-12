@@ -435,7 +435,7 @@ Ordered by dependency (foundation first, routes bottom-up, wiring + verify last)
         const data = await request.formData();
         const idRaw = data.get('entryId') as string | null;
         const id = idRaw ? parseInt(idRaw, 10) : NaN;
-        if (isNaN(id)) error(400, 'Invalid entry ID');
+        if (isNaN(id)) error(400, 'Ungültige Eintrags-ID');
         const entry = getDiaryEntryById(id);
         if (!entry) error(404, 'Eintrag nicht gefunden');
         deleteDiaryEntry(id);
@@ -576,7 +576,7 @@ Ordered by dependency (foundation first, routes bottom-up, wiring + verify last)
     export const actions: Actions = {
       delete: async ({ params }) => {
         const id = parseInt(params.entryId, 10);
-        if (isNaN(id)) error(400, 'Invalid entry ID');
+        if (isNaN(id)) error(400, 'Ungültige Eintrags-ID');
         deleteDiaryEntry(id);
         redirect(302, '/diary');
       },

@@ -220,7 +220,7 @@ E1.1 → E1.2 → E1.3 → E2.1 → E2.2 → E2.3 → E3.1 → E3.2 → E4.1 →
 **Acceptance Criteria:**
 - [ ] AC1: `GET /login` renders a login page with username input, password input, and a submit button
 - [ ] AC2: Form submits via `POST` to a SvelteKit form action (not a JSON API call)
-- [ ] AC3: Invalid credentials (wrong username or password) show a generic error message: "Invalid username or password" — no field-specific hints
+- [ ] AC3: Invalid credentials (wrong username or password) show a generic error message: "Ungültiger Benutzername oder Passwort" — no field-specific hints
 - [ ] AC4: On successful login, the user is redirected to `/hives`
 - [ ] AC5: Input fields have proper `autocomplete` attributes: `username` and `current-password`
 - [ ] AC6: The login page is accessible without a session cookie (no auth redirect loop)
@@ -306,11 +306,11 @@ E1.1 → E1.2 → E1.3 → E2.1 → E2.2 → E2.3 → E3.1 → E3.2 → E4.1 →
 - [ ] AC1: `GET /hives/new` renders a form with: Name (required, text), Number (optional, integer), Description (optional, textarea)
 - [ ] AC2: Form submission POSTs to a SvelteKit form action that validates input server-side (name required, number must be a positive integer if provided)
 - [ ] AC3: On success, the user is redirected to `/hives/[newHiveId]` (the new hive's detail page)
-- [ ] AC4: If name is blank, form shows an inline error: "Hive name is required" without a full page reload
-- [ ] AC5: If a hive with the same number already exists among active hives, form shows: "A hive with number [N] already exists"
+- [ ] AC4: If name is blank, form shows an inline error: "Name des Bienenstocks ist erforderlich" without a full page reload
+- [ ] AC5: If a hive with the same number already exists among active hives, form shows: "Ein Bienenstock mit der Nummer [N] existiert bereits"
 - [ ] AC6: The new hive appears in the hive list at `/hives` immediately after creation
 - [ ] AC7: `POST /api/hives` with `{ name, number?, description? }` creates the hive and returns `201` with the created `Hive` object
-- [ ] AC8: A maximum of 10 active hives is enforced — if the limit is reached, the create form shows: "Maximum of 10 active hives reached"
+- [ ] AC8: A maximum of 10 active hives is enforced — if the limit is reached, the create form shows: "Maximal 10 aktive Bienenstöcke erlaubt"
 
 **Story Points:** 3
 **Priority:** High
@@ -596,7 +596,7 @@ E1.1 → E1.2 → E1.3 → E2.1 → E2.2 → E2.3 → E3.1 → E3.2 → E4.1 →
 **Acceptance Criteria:**
 - [ ] AC1: `GET /stings/new` renders a form with: Date (required, defaults to today), Hive (optional, dropdown of active + archived hives), Body Location (required, free text, e.g. "Left forearm"), Notes (optional, textarea)
 - [ ] AC2: Form submits via SvelteKit form action; on success, user is redirected to `/stings`
-- [ ] AC3: Body location is required — submitting without it shows: "Body location is required"
+- [ ] AC3: Body location is required — submitting without it shows: "Körperstelle ist erforderlich"
 - [ ] AC4: Hive selection is optional — stings can be logged without associating a hive
 - [ ] AC5: `POST /api/stings` with `{ stungAt, hiveId?, bodyLocation, notes?, clientId? }` returns `201` with the created `StingIncident`
 - [ ] AC6: The new sting incident appears at the top of the sting list immediately after creation

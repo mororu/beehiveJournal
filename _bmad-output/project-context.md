@@ -166,6 +166,24 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Mobile-first, 44px touch targets** — all interactive elements (buttons, links
   acting as buttons) must have `min-height: 44px`. Content pages use
   `max-width: 600px; margin: 0 auto`.
+- **Chronological lists are grouped by year** — harvests, sales, stings and the
+  diary show one collapsible `<YearGroup>` (`#lib/components/YearGroup.svelte`)
+  per year: newest year first, the current year expanded (or the newest year if
+  the current one has no entries yet), older years collapsed. Build the groups
+  with `groupByYear()` and pick the open year with `defaultOpenYear()` from
+  `#lib/client/utils/date.ts` — never compute years inline in these lists; they
+  use local time. This does not apply to the statistics pages: they bucket by UTC year
+  with `yearOf()` from `#lib/server/statsBuckets.ts` on purpose. The `summary` prop
+  shows the count with German singular/plural (`1 Ernte` / `2 Ernten`) plus a
+  total where it is useful (`· 32.5 kg`, `· 65.00 CHF`). New list pages of
+  dated entries follow the same pattern.
+- **Search and year groups** — while a free-text search is active, open every
+  year so no match is hidden, and wrap the `{#each}` of groups in `{#key query}`
+  so the groups re-open on each new search even if the user collapsed one (see
+  `src/routes/diary/+page.svelte`). Filters such as the hive filter on `/stings`
+  are not searches: they keep the normal grouping (the current year open,
+  or the newest year if the filtered list has nothing this year; older years
+  collapsed).
 
 **Naming Conventions:**
 - **Components** — PascalCase `.svelte` files in `src/lib/components/`
@@ -320,7 +338,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
   session cookie directly in page files. Always use `setSessionCookie()` /
   `clearSessionCookie()` from `#lib/server/auth.ts`.
 - **Never reveal which credential is wrong** — login errors must always say
-  "Invalid username or password" (not "user not found" vs "wrong password"), and an
+  "Ungültiger Benutzername oder Passwort" (not "user not found" vs "wrong password"), and an
   unknown username must cost the same time as a wrong password: call
   `verifyAgainstDummyHash()` when the user does not exist.
 - **JWT secret must be strong** — `getJwtSecret()` throws if `JWT_SECRET` is unset,

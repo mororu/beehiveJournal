@@ -566,7 +566,7 @@ The login page is the gateway to the entire app. Its design priorities are:
 
 - **Mobile-first at 375px.** Manuel uses this app in the field with dirty gloves. Touch targets must be at least 44px tall. Labels must be legible in sunlight. The form must work on the first tap, not the third.
 - **Progressive enhancement via `enhance`.** The form works without JavaScript (a standard HTML form POST). With JavaScript, `enhance` from `@sveltejs/kit/forms` intercepts the submit, updates the UI optimistically, and handles the redirect without a full page reload.
-- **Security through ambiguity.** The error message "Invalid username or password" never reveals which field is wrong. This prevents username enumeration — an attacker cannot determine whether a username exists.
+- **Security through ambiguity.** The error message "Ungültiger Benutzername oder Passwort" never reveals which field is wrong. This prevents username enumeration — an attacker cannot determine whether a username exists.
 - **No CSS frameworks.** Sprint 8 adds proper PWA styling. This sprint's login form uses plain CSS with custom properties — it will be easy to restyle in Sprint 8 without fighting a framework's specificity.
 
 The server action runs entirely on the server. `argon2.verify` is CPU-intensive (by design) — it must never run on the client. The `redirect(302, '/hives')` after successful login is handled by SvelteKit's server-side redirect mechanism.
@@ -675,12 +675,12 @@ export const actions: Actions = {
 			username = (data.get('username') as string | null)?.trim() ?? '';
 			password = (data.get('password') as string | null) ?? '';
 		} catch {
-			return fail(400, { error: 'Invalid form submission' });
+			return fail(400, { error: 'Ungültige Formularübermittlung' });
 		}
 
 		// Basic presence validation — do not reveal which field is missing
 		if (!username || !password) {
-			return fail(400, { error: 'Invalid username or password' });
+			return fail(400, { error: 'Ungültiger Benutzername oder Passwort' });
 		}
 
 		try {
@@ -692,7 +692,7 @@ export const actions: Actions = {
 			// User not found — return the same generic error as wrong password
 			// This prevents username enumeration
 			if (!user) {
-				return fail(400, { error: 'Invalid username or password' });
+				return fail(400, { error: 'Ungültiger Benutzername oder Passwort' });
 			}
 
 			// Verify password using argon2
@@ -700,7 +700,7 @@ export const actions: Actions = {
 			const passwordValid = await argon2.verify(user.passwordHash, password);
 
 			if (!passwordValid) {
-				return fail(400, { error: 'Invalid username or password' });
+				return fail(400, { error: 'Ungültiger Benutzername oder Passwort' });
 			}
 
 			// Credentials valid — sign a JWT and set the session cookie
@@ -721,7 +721,7 @@ export const actions: Actions = {
 
 			// Log unexpected errors server-side only — never expose internals to the client
 			console.error('[login] Unexpected error:', err);
-			return fail(500, { error: 'Something went wrong. Please try again.' });
+			return fail(500, { error: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.' });
 		}
 	}
 };
@@ -977,12 +977,12 @@ Open `http://localhost:5173/login` in a browser.
 **Test 2 — Wrong password:**
 - Enter the correct username but a wrong password
 - Click "Log in"
-- Expected: error message "Invalid username or password" appears; page stays on `/login`
+- Expected: error message "Ungültiger Benutzername oder Passwort" appears; page stays on `/login`
 
 **Test 3 — Non-existent username:**
 - Enter a username that does not exist
 - Click "Log in"
-- Expected: same error message "Invalid username or password" — identical to wrong password
+- Expected: same error message "Ungültiger Benutzername oder Passwort" — identical to wrong password
 
 **Test 4 — Empty fields:**
 - Leave both fields blank and click "Log in"
@@ -1008,9 +1008,9 @@ Open `http://localhost:5173/login` in a browser.
 
 - [ ] **AC1** GET `/login` renders the login form; visiting it when already authenticated redirects to `/hives`
 - [ ] **AC2** Submitting valid credentials redirects to `/hives` (302) with a `session` cookie set
-- [ ] **AC3** Submitting wrong password returns `fail(400, { error: 'Invalid username or password' })` — the error displays on the page
+- [ ] **AC3** Submitting wrong password returns `fail(400, { error: 'Ungültiger Benutzername oder Passwort' })` — the error displays on the page
 - [ ] **AC4** Submitting a non-existent username returns the same generic error — no indication which field was wrong
-- [ ] **AC5** Unexpected errors (e.g., DB unavailable) return `fail(500, { error: 'Something went wrong. Please try again.' })`
+- [ ] **AC5** Unexpected errors (e.g., DB unavailable) return `fail(500, { error: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.' })`
 - [ ] **AC6** All form inputs have `height: 48px` (≥44px touch target) — verified in browser DevTools
 - [ ] **AC7** Submit button is disabled and shows "Signing in…" while the request is in flight
 - [ ] **AC8** Error message is rendered with `role="alert"` and `aria-live="assertive"` for screen readers
@@ -1023,7 +1023,7 @@ Open `http://localhost:5173/login` in a browser.
 
 1. Run `npm run dev` and navigate to `http://localhost:5173/login`
 2. Log in with correct credentials — confirm redirect to `/hives`
-3. Log in with wrong password — confirm "Invalid username or password" appears
+3. Log in with wrong password — confirm "Ungültiger Benutzername oder Passwort" appears
 4. Log in with non-existent username — confirm same error message
 5. Inspect the `session` cookie in browser DevTools (Application → Cookies) — confirm `HttpOnly`, `SameSite=Lax`, and `Path=/` are set
 6. Run `npm run check` — confirm no TypeScript errors
@@ -1797,7 +1797,7 @@ At the end of Sprint 2, the following is true:
 - [ ] `npm run build` produces a successful production build
 - [ ] Unauthenticated access to `/hives` redirects to `/login`
 - [ ] Login with valid credentials → redirected to `/hives` with session cookie set
-- [ ] Login with invalid credentials → "Invalid username or password" shown; user stays on `/login`
+- [ ] Login with invalid credentials → "Ungültiger Benutzername oder Passwort" shown; user stays on `/login`
 - [ ] Session cookie is `HttpOnly`, `SameSite=Lax`, `Path=/`, `maxAge=2592000`
 - [ ] Session cookie is refreshed on every authenticated page load (rolling expiry)
 - [ ] Logout clears the session cookie and redirects to `/login`
