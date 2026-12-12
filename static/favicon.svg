@@ -1,22 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Body -->
-  <ellipse cx="16" cy="18" rx="7" ry="9" fill="#f59e0b"/>
-  <!-- Stripes -->
-  <rect x="9" y="16" width="14" height="3" rx="1" fill="#1a1a1a"/>
-  <rect x="9" y="21" width="14" height="3" rx="1" fill="#1a1a1a"/>
-  <!-- Head -->
-  <circle cx="16" cy="9" r="4.5" fill="#f59e0b"/>
-  <!-- Antennae -->
-  <line x1="14" y1="5" x2="11" y2="2" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"/>
-  <circle cx="10.5" cy="1.5" r="1" fill="#1a1a1a"/>
-  <line x1="18" y1="5" x2="21" y2="2" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"/>
-  <circle cx="21.5" cy="1.5" r="1" fill="#1a1a1a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Honeycomb cell -->
+  <polygon points="32,4 56.2,18 56.2,46 32,60 7.8,46 7.8,18" fill="#f59e0b" stroke="#f59e0b" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="32,9.5 51.5,20.8 51.5,43.2 32,54.5 12.5,43.2 12.5,20.8" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linejoin="round"/>
   <!-- Wings -->
-  <ellipse cx="8" cy="14" rx="5" ry="3" fill="white" fill-opacity="0.85" transform="rotate(-20 8 14)"/>
-  <ellipse cx="24" cy="14" rx="5" ry="3" fill="white" fill-opacity="0.85" transform="rotate(20 24 14)"/>
-  <!-- Eyes -->
-  <circle cx="14.5" cy="9" r="1" fill="#1a1a1a"/>
-  <circle cx="17.5" cy="9" r="1" fill="#1a1a1a"/>
-  <!-- Stinger -->
-  <ellipse cx="16" cy="27.5" rx="1.5" ry="1" fill="#d97706"/>
+  <ellipse cx="22.5" cy="25" rx="8.5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.6" transform="rotate(-28 22.5 25)"/>
+  <ellipse cx="41.5" cy="25" rx="8.5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.6" transform="rotate(28 41.5 25)"/>
+  <!-- Antennae -->
+  <path d="M29.5 16.5 Q27 12 24.5 11 M34.5 16.5 Q37 12 39.5 11" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+  <!-- Head -->
+  <circle cx="32" cy="20" r="5" fill="#1a1a1a"/>
+  <!-- Body with stripes -->
+  <clipPath id="b"><ellipse cx="32" cy="36" rx="9" ry="12"/></clipPath>
+  <ellipse cx="32" cy="36" rx="9" ry="12" fill="#1a1a1a"/>
+  <g clip-path="url(#b)" fill="#fcd34d">
+    <rect x="20" y="31" width="24" height="4"/>
+    <rect x="20" y="39" width="24" height="4"/>
+  </g>
 </svg>
