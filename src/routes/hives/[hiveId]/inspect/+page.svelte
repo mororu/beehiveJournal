@@ -11,10 +11,10 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	// ── Form state ─────────────────────────────────────────────────────────────
-	let healthScore = $state<number | null>(null);
-	let queenStatus = $state<string | null>(null);
-	let fluglochBeobachtung = $state<string>('');
-	let verhalten = $state<string>('');
+	let healthScore = $state<number | null>(4);
+	let queenStatus = $state<string | null>('not_seen');
+	let fluglochBeobachtung = $state<string>('mittel');
+	let verhalten = $state<string>('ruhig');
 	let isSubmitting = $state(false);
 	let touched = $state(false);
 	// Story 7.4 AC4: shown after a successful offline save
