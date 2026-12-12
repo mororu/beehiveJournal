@@ -20,7 +20,7 @@
 		</li>
 		<li>
 			<a class="tile" href="/honey/containers">
-				<span class="tile__title">Behältergrößen</span>
+				<span class="tile__title">Behältergrössen</span>
 				<span class="tile__desc">Behältertypen verwalten</span>
 			</a>
 		</li>

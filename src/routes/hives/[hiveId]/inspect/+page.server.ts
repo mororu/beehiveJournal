@@ -127,7 +127,7 @@ export const actions: Actions = {
 
 			for (const file of validPhotos) {
 				if (file.size > MAX_PHOTO_BYTES) {
-					return fail(400, { error: `Foto "${file.name}" ist zu groß (max. 10 MB).` });
+					return fail(400, { error: `Foto "${file.name}" ist zu gross (max. 10 MB).` });
 				}
 				const mimeType = file.type || 'image/jpeg';
 				if (!ALLOWED_MIME_TYPES.includes(mimeType as (typeof ALLOWED_MIME_TYPES)[number])) {

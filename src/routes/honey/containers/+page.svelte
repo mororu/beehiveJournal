@@ -22,7 +22,7 @@
 </script>
 
 <svelte:head>
-	<title>Behältergrößen — beehiveJournal</title>
+	<title>Behältergrössen — beehiveJournal</title>
 </svelte:head>
 
 <dialog
@@ -30,7 +30,7 @@
 	class="dialog"
 	aria-labelledby="delete-container-title"
 >
-	<h2 id="delete-container-title" class="dialog__title">Behältergröße löschen?</h2>
+	<h2 id="delete-container-title" class="dialog__title">Behältergrösse löschen?</h2>
 	<p class="dialog__body">Dies kann nicht rückgängig gemacht werden.</p>
 	<div class="dialog__actions">
 		<button class="btn btn--ghost" type="button" onclick={cancelDelete}>Abbrechen</button>
@@ -67,8 +67,8 @@
 	<a href="/honey" class="back-link">← Honig</a>
 
 	<div class="page-header">
-		<h1>Behältergrößen</h1>
-		<a href="/honey/containers/new" class="btn btn--primary">+ Neue Größe</a>
+		<h1>Behältergrössen</h1>
+		<a href="/honey/containers/new" class="btn btn--primary">+ Neue Grösse</a>
 	</div>
 
 	{#if errorBanner}
@@ -79,8 +79,8 @@
 
 	{#if data.sizes.length === 0}
 		<div class="empty-state">
-			<p>Noch keine Behältergrößen.</p>
-			<a href="/honey/containers/new" class="link">Erste Behältergröße anlegen</a>
+			<p>Noch keine Behältergrössen.</p>
+			<a href="/honey/containers/new" class="link">Erste Behältergrösse anlegen</a>
 		</div>
 	{:else}
 		<ul class="container-list">
@@ -99,7 +99,7 @@
 								class="btn btn--ghost btn--sm btn--delete-trigger"
 								type="button"
 								onclick={() => requestDelete(size.id)}
-								aria-label="Behältergröße {size.name} löschen"
+								aria-label="Behältergrösse {size.name} löschen"
 							>
 								Löschen
 							</button>

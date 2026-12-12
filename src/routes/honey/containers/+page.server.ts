@@ -13,12 +13,12 @@ export const actions: Actions = {
 		const data = await request.formData();
 		const idRaw = data.get('containerId') as string | null;
 		const id = idRaw ? parseInt(idRaw, 10) : NaN;
-		if (isNaN(id)) error(400, 'Ungültige Behältergrößen-ID');
+		if (isNaN(id)) error(400, 'Ungültige Behältergrössen-ID');
 
 		const result = deleteContainerSize(id);
 		if (!result.ok) {
 			return fail(409, {
-				error: 'Behältergröße wird von Verkäufen verwendet und kann nicht gelöscht werden.',
+				error: 'Behältergrösse wird von Verkäufen verwendet und kann nicht gelöscht werden.',
 			});
 		}
 		redirect(302, '/honey/containers');

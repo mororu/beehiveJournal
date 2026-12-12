@@ -113,7 +113,7 @@
 		<button
 			class="hamburger-btn"
 			onclick={() => (menuOpen = !menuOpen)}
-			aria-label={menuOpen ? 'Menü schließen' : 'Menü öffnen'}
+			aria-label={menuOpen ? 'Menü schliessen' : 'Menü öffnen'}
 			aria-expanded={menuOpen}
 			aria-haspopup="menu"
 			aria-controls="mobile-menu-panel"

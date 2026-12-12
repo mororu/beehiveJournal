@@ -64,7 +64,7 @@
 
 		for (const file of toAdd) {
 			if (file.size > MAX_BYTES) {
-				photoError = `"${file.name}" ist zu groß (max. 10 MB pro Foto).`;
+				photoError = `"${file.name}" ist zu gross (max. 10 MB pro Foto).`;
 				return;
 			}
 		}

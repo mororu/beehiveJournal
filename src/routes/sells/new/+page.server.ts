@@ -59,7 +59,7 @@ export const actions: Actions = {
 		}
 		const containerSizeId = parseInt(raw.containerSizeIdRaw, 10);
 		if (!Number.isFinite(containerSizeId) || containerSizeId <= 0) {
-			return failWith(raw, 'Behältergröße ist erforderlich');
+			return failWith(raw, 'Behältergrösse ist erforderlich');
 		}
 
 		// Defence in depth — verify harvest + container exist BEFORE other
@@ -69,7 +69,7 @@ export const actions: Actions = {
 			return failWith(raw, 'Los existiert nicht');
 		}
 		if (!getContainerSizes().some((c) => c.id === containerSizeId)) {
-			return failWith(raw, 'Behältergröße existiert nicht');
+			return failWith(raw, 'Behältergrösse existiert nicht');
 		}
 
 		if (!raw.soldAtRaw) {
@@ -81,7 +81,7 @@ export const actions: Actions = {
 		}
 		const maxSoldAt = Math.floor(Date.now() / 1000) + 24 * 3600;
 		if (soldAt < MIN_SOLD_AT || soldAt > maxSoldAt) {
-			return failWith(raw, 'Verkaufsdatum liegt außerhalb des zulässigen Bereichs');
+			return failWith(raw, 'Verkaufsdatum liegt ausserhalb des zulässigen Bereichs');
 		}
 
 		const amount = parseInt(raw.amountRaw, 10);
@@ -113,7 +113,7 @@ export const actions: Actions = {
 			}
 			const parsed = parseFloat(normalised);
 			if (!Number.isFinite(parsed) || parsed < 0) {
-				return failWith(raw, 'Preis muss 0 oder größer sein');
+				return failWith(raw, 'Preis muss 0 oder grösser sein');
 			}
 			priceChf = Math.round(parsed * 100) / 100;
 		}
