@@ -8,20 +8,20 @@ import type { RequestHandler } from './$types.js';
 
 function parseId(params: Record<string, string>): number {
 	const id = parseInt(params.stingId, 10);
-	if (isNaN(id)) error(400, { message: 'Invalid sting ID' });
+	if (isNaN(id)) error(400, { message: 'Ungültige Stich-ID' });
 	return id;
 }
 
 export const GET: RequestHandler = ({ params }) => {
 	const id = parseId(params);
 	const sting = getStingById(id);
-	if (!sting) error(404, { message: 'Sting incident not found' });
+	if (!sting) error(404, { message: 'Stich nicht gefunden' });
 	return json(sting);
 };
 
 export const DELETE: RequestHandler = ({ params }) => {
 	const id = parseId(params);
-	if (!getStingById(id)) error(404, { message: 'Sting incident not found' });
+	if (!getStingById(id)) error(404, { message: 'Stich nicht gefunden' });
 	deleteStingIncident(id);
 	return new Response(null, { status: 204 });
 };

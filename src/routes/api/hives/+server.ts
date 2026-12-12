@@ -34,7 +34,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	try {
 		body = await request.json();
 	} catch {
-		error(400, { message: 'Invalid JSON body' });
+		error(400, { message: 'Ungültiger JSON-Inhalt' });
 	}
 
 	const { name, number, description } = body as {
@@ -44,23 +44,23 @@ export const POST: RequestHandler = async ({ request }) => {
 	};
 
 	if (!name || typeof name !== 'string' || name.trim() === '') {
-		error(400, { message: 'Hive name is required' });
+		error(400, { message: 'Name des Bienenstocks ist erforderlich' });
 	}
 
 	let parsedNumber: number | null = null;
 	if (number !== undefined && number !== null && number !== '') {
 		parsedNumber = Number(number);
 		if (!Number.isInteger(parsedNumber) || parsedNumber < 1) {
-			error(400, { message: 'Hive number must be a positive integer' });
+			error(400, { message: 'Nummer des Bienenstocks muss eine positive ganze Zahl sein' });
 		}
 	}
 
 	if (countActiveHives() >= MAX_ACTIVE_HIVES) {
-		error(422, { message: 'Maximum of 10 active hives reached' });
+		error(422, { message: 'Maximal 10 aktive Bienenstöcke erlaubt' });
 	}
 
 	if (parsedNumber !== null && activeHiveWithNumberExists(parsedNumber)) {
-		error(422, { message: `A hive with number ${parsedNumber} already exists` });
+		error(422, { message: `Ein Bienenstock mit der Nummer ${parsedNumber} existiert bereits` });
 	}
 
 	const hive = createHive({

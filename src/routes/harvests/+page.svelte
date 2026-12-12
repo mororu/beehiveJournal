@@ -1,21 +1,35 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatDate } from '#lib/client/utils/date.js';
+	import { defaultOpenYear, formatDate, groupByYear } from '#lib/client/utils/date.js';
+	import YearGroup from '#lib/components/YearGroup.svelte';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
 
+	const harvestsByYear = $derived(
+		groupByYear(data.harvests, (h) => h.harvestedAt).map((group) => {
+			const count = group.items.length;
+			const totalKg = group.items.reduce((sum, h) => sum + h.amountKg, 0);
+			const label = count === 1 ? 'Ernte' : 'Ernten';
+			return { ...group, summary: `${count} ${label} · ${totalKg.toFixed(1)} kg` };
+		})
+	);
+	const openYear = $derived(defaultOpenYear(harvestsByYear.map((g) => g.year)));
+
 	let deleteDialogOpen = $state(false);
 	let harvestToDelete = $state<number | null>(null);
 	let isDeleting = $state(false);
+	let deleteError = $state<string | null>(null);
 
 	function requestDelete(id: number) {
 		harvestToDelete = id;
+		deleteError = null;
 		deleteDialogOpen = true;
 	}
 
 	function cancelDelete() {
 		harvestToDelete = null;
+		deleteError = null;
 		deleteDialogOpen = false;
 	}
 </script>
@@ -27,16 +41,30 @@
 <!-- Delete confirmation dialog -->
 <dialog open={deleteDialogOpen || undefined} class="dialog" aria-labelledby="delete-harvest-title">
 	<h2 id="delete-harvest-title" class="dialog__title">Diesen Ernteeintrag löschen?</h2>
-	<p class="dialog__body">Dies kann nicht rückgängig gemacht werden.</p>
+	{#if deleteError}
+		<p class="dialog__error" role="alert">{deleteError}</p>
+	{:else}
+		<p class="dialog__body">Dies kann nicht rückgängig gemacht werden.</p>
+	{/if}
 	<div class="dialog__actions">
-		<button class="btn btn--ghost" type="button" onclick={cancelDelete}>Abbrechen</button>
-		{#if harvestToDelete !== null}
+		<button class="btn btn--ghost" type="button" onclick={cancelDelete}>
+			{deleteError ? 'Schliessen' : 'Abbrechen'}
+		</button>
+		{#if harvestToDelete !== null && !deleteError}
 			<form
 				method="POST"
 				action="?/delete"
 				use:enhance={() => {
 					isDeleting = true;
-					return async ({ update }) => {
+					return async ({ result, update }) => {
+						if (result.type === 'failure') {
+							// Keep the dialog open and explain why (e.g. the lot already has sales).
+							const message = result.data?.error;
+							deleteError =
+								typeof message === 'string' ? message : 'Die Ernte konnte nicht gelöscht werden.';
+							isDeleting = false;
+							return;
+						}
 						await update();
 						isDeleting = false;
 						deleteDialogOpen = false;
@@ -65,30 +93,34 @@
 			<p>Noch keine Ernten erfasst.</p>
 		</div>
 	{:else}
-		<ul class="harvest-list">
-			{#each data.harvests as harvest (harvest.id)}
-				<li class="harvest-card">
-					<div class="harvest-card__main">
-						<div class="harvest-card__info">
-							<span class="harvest-card__date">{formatDate(harvest.harvestedAt)}</span>
-							<span class="harvest-card__lot">{harvest.lot}</span>
-							<span class="harvest-card__amount">{harvest.amountKg.toFixed(1)} kg</span>
-						</div>
-						<button
-							class="btn btn--ghost btn--sm btn--delete-trigger"
-							type="button"
-							onclick={() => requestDelete(harvest.id)}
-							aria-label="Ernte vom {formatDate(harvest.harvestedAt)} löschen"
-						>
-							Löschen
-						</button>
-					</div>
-					{#if harvest.notes}
-						<p class="harvest-card__notes">{harvest.notes}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+		{#each harvestsByYear as group (group.year)}
+			<YearGroup year={group.year} open={group.year === openYear} summary={group.summary}>
+				<ul class="harvest-list">
+					{#each group.items as harvest (harvest.id)}
+						<li class="harvest-card">
+							<div class="harvest-card__main">
+								<div class="harvest-card__info">
+									<span class="harvest-card__date">{formatDate(harvest.harvestedAt)}</span>
+									<span class="harvest-card__lot">{harvest.lot}</span>
+									<span class="harvest-card__amount">{harvest.amountKg.toFixed(1)} kg</span>
+								</div>
+								<button
+									class="btn btn--ghost btn--sm btn--delete-trigger"
+									type="button"
+									onclick={() => requestDelete(harvest.id)}
+									aria-label="Ernte vom {formatDate(harvest.harvestedAt)} löschen"
+								>
+									Löschen
+								</button>
+							</div>
+							{#if harvest.notes}
+								<p class="harvest-card__notes">{harvest.notes}</p>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</YearGroup>
+		{/each}
 	{/if}
 </div>
 
@@ -123,6 +155,16 @@
 		font-size: 0.875rem;
 		color: var(--color-text-muted, #6b7280);
 		margin: 0 0 0.5rem;
+	}
+
+	.dialog__error {
+		font-size: 0.875rem;
+		color: var(--color-error-text, #dc2626);
+		background: var(--color-error-bg, #fef2f2);
+		border-radius: 8px;
+		padding: 0.625rem 0.75rem;
+		margin: 0 0 0.5rem;
+		line-height: 1.5;
 	}
 
 	.dialog__actions {

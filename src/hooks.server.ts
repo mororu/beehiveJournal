@@ -25,7 +25,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!event.locals.user) {
 		const { pathname } = event.url;
 		if (pathname === '/api' || pathname.startsWith('/api/')) {
-			return json({ message: 'Not authenticated' }, { status: 401 });
+			return json({ message: 'Nicht angemeldet' }, { status: 401 });
 		}
 		if (!isPublicPath(pathname)) {
 			redirect(303, '/login');

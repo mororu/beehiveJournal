@@ -41,7 +41,7 @@ export const actions: Actions = {
 			number = parseInt(numberRaw, 10);
 			if (isNaN(number) || number < 1) {
 				return fail(400, {
-					error: 'Hive number must be a positive integer',
+					error: 'Nummer des Bienenstocks muss eine positive ganze Zahl sein',
 					name,
 					numberRaw,
 					description,
@@ -52,7 +52,7 @@ export const actions: Actions = {
 		// Enforce active hive limit
 		if (countActiveHives() >= MAX_ACTIVE_HIVES) {
 			return fail(422, {
-				error: 'Maximum of 10 active hives reached',
+				error: 'Maximal 10 aktive Bienenstöcke erlaubt',
 				name,
 				numberRaw,
 				description,
@@ -62,7 +62,7 @@ export const actions: Actions = {
 		// Check number uniqueness
 		if (number !== null && activeHiveWithNumberExists(number)) {
 			return fail(422, {
-				error: `A hive with number ${number} already exists`,
+				error: `Ein Bienenstock mit der Nummer ${number} existiert bereits`,
 				name,
 				numberRaw,
 				description,

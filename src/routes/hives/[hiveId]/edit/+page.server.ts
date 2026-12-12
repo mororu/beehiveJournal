@@ -55,7 +55,7 @@ export const actions: Actions = {
 			if (isNaN(number) || number < 1) {
 				return fail(400, {
 					action: 'update',
-					error: 'Hive number must be a positive integer',
+					error: 'Nummer des Bienenstocks muss eine positive ganze Zahl sein',
 					name,
 					numberRaw,
 					description,
@@ -64,7 +64,7 @@ export const actions: Actions = {
 			if (activeHiveWithNumberExists(number, id)) {
 				return fail(422, {
 					action: 'update',
-					error: `A hive with number ${number} already exists`,
+					error: `Ein Bienenstock mit der Nummer ${number} existiert bereits`,
 					name,
 					numberRaw,
 					description,
@@ -99,7 +99,8 @@ export const actions: Actions = {
 		if (countActiveHives() >= MAX_ACTIVE_HIVES) {
 			return fail(422, {
 				action: 'unarchive',
-				error: 'Maximum of 10 active hives reached. Archive another hive first.',
+				error:
+					'Maximal 10 aktive Bienenstöcke erlaubt. Archivieren Sie zuerst einen anderen Bienenstock.',
 			});
 		}
 
@@ -122,7 +123,7 @@ export const actions: Actions = {
 		if (confirmName !== hive.name) {
 			return fail(400, {
 				action: 'delete',
-				error: 'Hive name does not match. Deletion cancelled.',
+				error: 'Name des Bienenstocks stimmt nicht überein. Löschen abgebrochen.',
 			});
 		}
 

@@ -166,7 +166,7 @@ Protect the entire app behind a secure single-user login with rolling 30-day JWT
 - [ ] `npm run build` and `npm run lint` pass
 - [ ] Navigating to `/hives` (or any protected route) without a session redirects to `/login`
 - [ ] Logging in with correct credentials sets a session cookie and redirects to `/hives`
-- [ ] Invalid credentials show "Invalid username or password" without revealing which field is wrong
+- [ ] Invalid credentials show "Ungültiger Benutzername oder Passwort" without revealing which field is wrong
 - [ ] Browser dev tools confirm the cookie is `httpOnly`, `secure`, and has a 30-day `maxAge`
 - [ ] Logging out clears the cookie; back-button navigation to a protected route redirects to `/login`
 - [ ] Verified on 375px mobile viewport — form is usable with no horizontal scroll

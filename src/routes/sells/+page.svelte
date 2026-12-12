@@ -1,10 +1,21 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
-	import { formatDate } from '#lib/client/utils/date.js';
+	import { defaultOpenYear, formatDate, groupByYear } from '#lib/client/utils/date.js';
+	import YearGroup from '#lib/components/YearGroup.svelte';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
+
+	const salesByYear = $derived(
+		groupByYear(data.sales, (s) => s.soldAt).map((group) => {
+			const count = group.items.length;
+			const totalChf = group.items.reduce((sum, s) => sum + (s.isGift ? 0 : (s.priceChf ?? 0)), 0);
+			const label = count === 1 ? 'Verkauf' : 'Verkäufe';
+			return { ...group, summary: `${count} ${label} · ${totalChf.toFixed(2)} CHF` };
+		})
+	);
+	const openYear = $derived(defaultOpenYear(salesByYear.map((g) => g.year)));
 
 	let deleteDialogOpen = $state(false);
 	let saleToDelete = $state<number | null>(null);
@@ -66,45 +77,49 @@
 			<p>Noch keine Verkäufe erfasst.</p>
 		</div>
 	{:else}
-		<ul class="sale-list">
-			{#each data.sales as sale (sale.id)}
-				<li class="sale-card">
-					<div class="sale-card__header">
-						<span class="sale-card__date">{formatDate(sale.soldAt)}</span>
-						<span class="sale-card__lot">{sale.lot}</span>
-					</div>
-					<div class="sale-card__main">
-						<div class="sale-card__info">
-							<span class="sale-card__amount">
-								{sale.amount} × {sale.containerName}{sale.weightG !== null
-									? ` (${sale.weightG} g)`
-									: ''}
-							</span>
-							<span class="sale-card__customer">{sale.customerName}</span>
-							{#if sale.isGift}
-								<span class="sale-card__gift">Geschenk</span>
-							{:else if sale.priceChf !== null}
-								<span class="sale-card__price">{sale.priceChf.toFixed(2)} CHF</span>
+		{#each salesByYear as group (group.year)}
+			<YearGroup year={group.year} open={group.year === openYear} summary={group.summary}>
+				<ul class="sale-list">
+					{#each group.items as sale (sale.id)}
+						<li class="sale-card">
+							<div class="sale-card__header">
+								<span class="sale-card__date">{formatDate(sale.soldAt)}</span>
+								<span class="sale-card__lot">{sale.lot}</span>
+							</div>
+							<div class="sale-card__main">
+								<div class="sale-card__info">
+									<span class="sale-card__amount">
+										{sale.amount} × {sale.containerName}{sale.weightG !== null
+											? ` (${sale.weightG} g)`
+											: ''}
+									</span>
+									<span class="sale-card__customer">{sale.customerName}</span>
+									{#if sale.isGift}
+										<span class="sale-card__gift">Geschenk</span>
+									{:else if sale.priceChf !== null}
+										<span class="sale-card__price">{sale.priceChf.toFixed(2)} CHF</span>
+									{/if}
+								</div>
+								<div class="sale-card__actions">
+									<a class="btn btn--ghost btn--sm" href="/sells/{sale.id}/edit">Bearbeiten</a>
+									<button
+										class="btn btn--ghost btn--sm btn--delete-trigger"
+										type="button"
+										onclick={() => requestDelete(sale.id)}
+										aria-label="Verkauf vom {formatDate(sale.soldAt)} löschen"
+									>
+										Löschen
+									</button>
+								</div>
+							</div>
+							{#if sale.notes}
+								<p class="sale-card__notes">{sale.notes}</p>
 							{/if}
-						</div>
-						<div class="sale-card__actions">
-							<a class="btn btn--ghost btn--sm" href="/sells/{sale.id}/edit">Bearbeiten</a>
-							<button
-								class="btn btn--ghost btn--sm btn--delete-trigger"
-								type="button"
-								onclick={() => requestDelete(sale.id)}
-								aria-label="Verkauf vom {formatDate(sale.soldAt)} löschen"
-							>
-								Löschen
-							</button>
-						</div>
-					</div>
-					{#if sale.notes}
-						<p class="sale-card__notes">{sale.notes}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+						</li>
+					{/each}
+				</ul>
+			</YearGroup>
+		{/each}
 	{/if}
 </div>
 

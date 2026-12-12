@@ -13,10 +13,10 @@ import type { Actions, PageServerLoad } from './$types.js';
 
 export const load: PageServerLoad = ({ params, url }) => {
 	const id = parseInt(params.hiveId, 10);
-	if (isNaN(id)) error(404, 'Hive not found');
+	if (isNaN(id)) error(404, 'Bienenstock nicht gefunden');
 
 	const hive = getHiveById(id);
-	if (!hive) error(404, 'Hive not found');
+	if (!hive) error(404, 'Bienenstock nicht gefunden');
 
 	const inspections = getInspectionsByHiveId(id);
 	const todos = getTodosByHiveId(id);
@@ -30,7 +30,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 export const actions: Actions = {
 	createTodo: async ({ params, request }) => {
 		const hiveId = parseInt(params.hiveId, 10);
-		if (isNaN(hiveId)) error(404, 'Hive not found');
+		if (isNaN(hiveId)) error(404, 'Bienenstock nicht gefunden');
 
 		const data = await request.formData();
 		const title = (data.get('title') as string | null)?.trim();

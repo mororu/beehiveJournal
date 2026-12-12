@@ -266,7 +266,7 @@ Tasks are strictly dependency-ordered (schema and utils first, then routes, then
     - Add import: `import { formatLot } from '$lib/client/utils/date.js';`
     - `GET`: replace the body with `return json(getHarvestEntries());` — drop `hiveId` param parsing entirely, drop the `url` destructure if unused.
     - `POST`: remove the `hiveId` validation block (lines 29-35) and the FK-violation try/catch (lines 55-63). Compute `const lot = formatLot(harvestedAt);` after `harvestedAt` is finalised, then call `createHarvestEntry({ harvestedAt, amountKg, lot, notes, clientId })`. Any client-supplied `lot` in the body is ignored (do not read `b.lot`).
-    - Keep the `Invalid JSON`, `amountKg` range, `harvestedAt` NaN, and duplicate-`clientId` handling intact.
+    - Keep the `Ungültiger JSON-Inhalt`, `amountKg` range, `harvestedAt` NaN, and duplicate-`clientId` handling intact.
   - Notes: The `try/catch` around `createHarvestEntry` was solely for the FK-violation case. Without `hiveId` there is no FK left to violate — remove the try/catch entirely so failures surface as 500s (correct behaviour for genuine DB errors).
 
 - [x] **Task 6 — Offline outbox interface cleanup**

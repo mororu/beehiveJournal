@@ -2,7 +2,7 @@
 //
 // All Drizzle queries for the honey_sales table.
 
-import { desc, eq } from 'drizzle-orm';
+import { count, desc, eq } from 'drizzle-orm';
 import { db } from '../index.js';
 import { containerSizes, honeyHarvests, honeySales } from '../schema.js';
 import type { HoneySale, NewHoneySale } from '../schema.js';
@@ -152,6 +152,14 @@ export function deleteHoneySale(id: number): boolean {
 	return (
 		db.delete(honeySales).where(eq(honeySales.id, id)).returning({ id: honeySales.id }).get() !==
 		undefined
+	);
+}
+
+/** Number of sales recorded against a harvest (lot). Such a harvest cannot be deleted. */
+export function countSalesForHarvest(harvestId: number): number {
+	return (
+		db.select({ n: count() }).from(honeySales).where(eq(honeySales.harvestId, harvestId)).get()
+			?.n ?? 0
 	);
 }
 
