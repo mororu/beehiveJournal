@@ -89,7 +89,9 @@
 					<div class="container-card__main">
 						<div class="container-card__info">
 							<span class="container-card__name">{size.name}</span>
-							<span class="container-card__size">{size.sizeG} g</span>
+							<span class="container-card__size">
+								{size.isVariableWeight ? 'Variables Gewicht' : `${size.sizeG} g`}
+							</span>
 						</div>
 						<div class="container-card__actions">
 							<a class="btn btn--ghost btn--sm" href="/honey/containers/{size.id}/edit">

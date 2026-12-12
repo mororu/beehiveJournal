@@ -15,13 +15,29 @@ export type HoneySaleView = HoneySale & {
 	harvestedAt: number;
 	containerName: string;
 	containerSizeG: number;
+	containerIsVariableWeight: boolean;
 };
+
+/**
+ * Grams sold in one sale. Variable-weight containers (Wabenhonig) store the
+ * actual total in weightG; fixed containers derive it from amount × size.
+ * The SQL in honeyHarvests.getHarvestEntriesWithRemaining() mirrors this.
+ */
+export function saleGrams(sale: {
+	amount: number;
+	weightG: number | null;
+	containerSizeG: number;
+}): number {
+	return sale.weightG ?? sale.amount * sale.containerSizeG;
+}
 
 type WriteInput = {
 	harvestId: number;
 	containerSizeId: number;
 	soldAt: number;
 	amount: number;
+	weightG: number | null; // required for variable-weight containers, else null
+	deductFromHarvest: boolean; // false → sale does not reduce the lot's remaining kg
 	customerName: string;
 	isGift: boolean;
 	priceChf: number | null;
@@ -35,6 +51,8 @@ const baseSelect = {
 	containerSizeId: honeySales.containerSizeId,
 	soldAt: honeySales.soldAt,
 	amount: honeySales.amount,
+	weightG: honeySales.weightG,
+	deductFromHarvest: honeySales.deductFromHarvest,
 	customerName: honeySales.customerName,
 	priceChf: honeySales.priceChf,
 	isGift: honeySales.isGift,
@@ -45,6 +63,7 @@ const baseSelect = {
 	harvestedAt: honeyHarvests.harvestedAt,
 	containerName: containerSizes.name,
 	containerSizeG: containerSizes.sizeG,
+	containerIsVariableWeight: containerSizes.isVariableWeight,
 };
 
 // ─── Read ─────────────────────────────────────────────────────────────────────
@@ -90,6 +109,8 @@ export function createHoneySale(data: WriteInput): HoneySale {
 			containerSizeId: data.containerSizeId,
 			soldAt: data.soldAt,
 			amount: data.amount,
+			weightG: data.weightG,
+			deductFromHarvest: data.deductFromHarvest,
 			customerName: data.customerName,
 			priceChf: normalisePrice(data.isGift, data.priceChf),
 			isGift: data.isGift,
@@ -113,6 +134,8 @@ export function updateHoneySale(id: number, data: WriteInput): HoneySale | null 
 				containerSizeId: data.containerSizeId,
 				soldAt: data.soldAt,
 				amount: data.amount,
+				weightG: data.weightG,
+				deductFromHarvest: data.deductFromHarvest,
 				customerName: data.customerName,
 				priceChf: normalisePrice(data.isGift, data.priceChf),
 				isGift: data.isGift,
@@ -316,7 +339,7 @@ export function getHoneySalesStats(filter: {
 	const customerMap = new Map<string, { paidGrams: number; giftGrams: number; rappen: number }>();
 
 	for (const row of inPeriod) {
-		const grams = row.amount * row.containerSizeG;
+		const grams = saleGrams(row);
 		// Gift-safe at the source, so all four accumulators inherit the invariant:
 		// a gift contributes no revenue even if a row was edited directly in the DB
 		// to violate C3 (isGift = true with a non-null price_chf).

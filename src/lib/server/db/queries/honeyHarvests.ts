@@ -24,7 +24,9 @@ export function getHarvestEntries(): HoneyHarvest[] {
  * row-multiply when a lot has >=2 sales unless every selected column appears in
  * the GROUP BY — the correlated subquery avoids that fragility.
  * COALESCE(size_g, 0) inside the SUM is belt-and-braces even though the FK is
- * ON DELETE RESTRICT.
+ * ON DELETE RESTRICT. Variable-weight sales (Wabenhonig) carry their total
+ * grams in weight_g, which takes precedence (mirrors saleGrams() in honeySales.ts).
+ * Sales with deduct_from_harvest = 0 (Wabenhonig incl. wax) are not subtracted.
  */
 export function getHarvestEntriesWithRemaining(): HarvestWithRemaining[] {
 	const rows = db.all<{
@@ -48,10 +50,10 @@ export function getHarvestEntriesWithRemaining(): HarvestWithRemaining[] {
 			hh.created_at,
 			hh.updated_at,
 			COALESCE((
-				SELECT SUM(hs.amount * COALESCE(cs.size_g, 0))
+				SELECT SUM(COALESCE(hs.weight_g, hs.amount * COALESCE(cs.size_g, 0)))
 				FROM honey_sales hs
 				LEFT JOIN container_sizes cs ON cs.id = hs.container_size_id
-				WHERE hs.harvest_id = hh.id
+				WHERE hs.harvest_id = hh.id AND hs.deduct_from_harvest = 1
 			), 0) AS sold_g
 		FROM honey_harvests hh
 		ORDER BY hh.harvested_at DESC

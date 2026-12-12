@@ -1,0 +1,1 @@
+ALTER TABLE `honey_sales` ADD `deduct_from_harvest` integer DEFAULT true NOT NULL;

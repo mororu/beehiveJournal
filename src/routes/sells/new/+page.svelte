@@ -12,6 +12,8 @@
 	let containerSizeIdStr = $state<string>(form?.containerSizeIdRaw ?? '');
 	let soldAt = $state<string>(form?.soldAtRaw ?? todayIso);
 	let amountStr = $state<string>(form?.amountRaw ?? '1');
+	let weightGStr = $state<string>(form?.weightGRaw ?? '');
+	let deductFromHarvest = $state<boolean>(form?.deductFromHarvest ?? true);
 	let customerName = $state<string>(form?.customerName ?? '');
 	let priceChf = $state<string>(form?.priceChfRaw ?? '');
 	let isGift = $state<boolean>(form?.isGift ?? false);
@@ -31,15 +33,25 @@
 	);
 	const amountNum = $derived(parseInt(amountStr, 10));
 
-	const derivedKg = $derived(
-		selectedContainer && Number.isFinite(amountNum) && amountNum > 0
+	const weightGNum = $derived(Number(weightGStr));
+
+	// Variable-weight containers (Wabenhonig): the entered total grams ARE the
+	// quantity; fixed sizes derive it from amount × size.
+	const derivedKg = $derived.by(() => {
+		if (!selectedContainer) return null;
+		if (selectedContainer.isVariableWeight) {
+			return Number.isFinite(weightGNum) && weightGNum > 0 ? weightGNum / 1000 : null;
+		}
+		return Number.isFinite(amountNum) && amountNum > 0
 			? (amountNum * selectedContainer.sizeG) / 1000
-			: null
-	);
+			: null;
+	});
 	const overshootKg = $derived(
 		derivedKg !== null && selectedHarvest ? derivedKg - selectedHarvest.remainingKg : null
 	);
-	const showOverSellWarning = $derived(overshootKg !== null && overshootKg > 0.05);
+	// Wabenhonig sales can opt out of reducing the lot, so no over-sell warning then.
+	const deducts = $derived(!selectedContainer?.isVariableWeight || deductFromHarvest);
+	const showOverSellWarning = $derived(deducts && overshootKg !== null && overshootKg > 0.05);
 </script>
 
 <svelte:head>
@@ -149,10 +161,47 @@
 				>
 					<option value="" disabled>Behältergrösse wählen…</option>
 					{#each data.containers as c (c.id)}
-						<option value={String(c.id)}>{c.name} ({c.sizeG} g)</option>
+						<option value={String(c.id)}>
+							{c.name} ({c.isVariableWeight ? 'Gewicht variabel' : `${c.sizeG} g`})
+						</option>
 					{/each}
 				</select>
 			</div>
+			{#if selectedContainer?.isVariableWeight}
+				<div class="field">
+					<label class="field-label" for="weightG">
+						Gewicht total (g) <span class="required" aria-hidden="true">*</span>
+					</label>
+					<input
+						class="field-input"
+						type="number"
+						id="weightG"
+						name="weightG"
+						min="1"
+						max="100000"
+						step="1"
+						inputmode="numeric"
+						placeholder="z.B. 450"
+						bind:value={weightGStr}
+						required
+						disabled={isSubmitting}
+					/>
+				</div>
+				<div class="field field--checkbox">
+					<label class="checkbox-label">
+						<input
+							type="checkbox"
+							name="deductFromHarvest"
+							bind:checked={deductFromHarvest}
+							disabled={isSubmitting}
+						/>
+						<span>Von Erntemenge abziehen</span>
+					</label>
+					<span class="checkbox-hint">
+						Abwählen, wenn das Gewicht (inkl. Wachs) nicht in der Erntemenge enthalten ist.
+					</span>
+				</div>
+			{/if}
 
 			{#if derivedKg !== null}
 				<p class="derived-info">Berechnete Menge: {derivedKg.toFixed(1)} kg</p>
@@ -322,6 +371,13 @@
 		font-weight: 500;
 		color: var(--color-text, #1a1a1a);
 		margin-bottom: 0.375rem;
+	}
+
+	.checkbox-hint {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--color-text-muted, #6b7280);
+		margin-top: 0.25rem;
 	}
 
 	.field-hint {
