@@ -1,10 +1,19 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
-	import { formatDate } from '#lib/client/utils/date.js';
+	import { defaultOpenYear, formatDate, groupByYear } from '#lib/client/utils/date.js';
+	import YearGroup from '#lib/components/YearGroup.svelte';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
+
+	const stingsByYear = $derived(
+		groupByYear(data.stings, (s) => s.stungAt).map((group) => {
+			const count = group.items.length;
+			return { ...group, summary: `${count} ${count === 1 ? 'Stich' : 'Stiche'}` };
+		})
+	);
+	const openYear = $derived(defaultOpenYear(stingsByYear.map((g) => g.year)));
 
 	// Delete dialog state
 	let deleteDialogOpen = $state(false);
@@ -95,36 +104,40 @@
 			{/if}
 		</div>
 	{:else}
-		<ul class="sting-list">
-			{#each data.stings as sting (sting.id)}
-				<li class="sting-card">
-					<div class="sting-card__main">
-						<div class="sting-card__info">
-							<span class="sting-card__date">{formatDate(sting.stungAt)}</span>
-							<span class="sting-card__location">{sting.bodyLocation}</span>
-							{#if sting.hiveName}
-								<span class="sting-card__hive">{sting.hiveName}</span>
-							{:else}
-								<span class="sting-card__hive sting-card__hive--unknown">
-									Unbekannter Bienenstock
-								</span>
+		{#each stingsByYear as group (group.year)}
+			<YearGroup year={group.year} open={group.year === openYear} summary={group.summary}>
+				<ul class="sting-list">
+					{#each group.items as sting (sting.id)}
+						<li class="sting-card">
+							<div class="sting-card__main">
+								<div class="sting-card__info">
+									<span class="sting-card__date">{formatDate(sting.stungAt)}</span>
+									<span class="sting-card__location">{sting.bodyLocation}</span>
+									{#if sting.hiveName}
+										<span class="sting-card__hive">{sting.hiveName}</span>
+									{:else}
+										<span class="sting-card__hive sting-card__hive--unknown">
+											Unbekannter Bienenstock
+										</span>
+									{/if}
+								</div>
+								<button
+									class="btn btn--ghost btn--sm btn--delete-trigger"
+									type="button"
+									onclick={() => requestDelete(sting.id)}
+									aria-label="Stich vom {formatDate(sting.stungAt)} löschen"
+								>
+									Löschen
+								</button>
+							</div>
+							{#if sting.notes}
+								<p class="sting-card__notes">{sting.notes}</p>
 							{/if}
-						</div>
-						<button
-							class="btn btn--ghost btn--sm btn--delete-trigger"
-							type="button"
-							onclick={() => requestDelete(sting.id)}
-							aria-label="Stich vom {formatDate(sting.stungAt)} löschen"
-						>
-							Delete
-						</button>
-					</div>
-					{#if sting.notes}
-						<p class="sting-card__notes">{sting.notes}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+						</li>
+					{/each}
+				</ul>
+			</YearGroup>
+		{/each}
 	{/if}
 </div>
 

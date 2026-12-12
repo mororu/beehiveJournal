@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatDate } from '#lib/client/utils/date.js';
-	import type { DiaryEntry } from '#lib/server/db/schema.js';
+	import { defaultOpenYear, formatDate, groupByYear } from '#lib/client/utils/date.js';
+	import YearGroup from '#lib/components/YearGroup.svelte';
 	import type { PageData } from './$types.js';
 
 	let { data }: { data: PageData } = $props();
@@ -20,19 +20,14 @@
 		deleteDialogOpen = false;
 	}
 
-	// Group entries by calendar year (based on entryDate local time),
-	// return [year, entries] pairs sorted year DESC. Entries within each year keep
-	// their DB order (already entryDate DESC from the query).
-	const entriesByYear = $derived.by(() => {
-		const map = new Map<number, DiaryEntry[]>();
-		for (const e of data.entries) {
-			const y = new Date(e.entryDate * 1000).getFullYear();
-			const bucket = map.get(y);
-			if (bucket) bucket.push(e);
-			else map.set(y, [e]);
-		}
-		return [...map.entries()].sort((a, b) => b[0] - a[0]);
-	});
+	// Entries arrive entryDate DESC from the query; groupByYear keeps that order per year.
+	const entriesByYear = $derived(
+		groupByYear(data.entries, (e) => e.entryDate).map((group) => {
+			const count = group.items.length;
+			return { ...group, summary: `${count} ${count === 1 ? 'Eintrag' : 'Einträge'}` };
+		})
+	);
+	const openYear = $derived(defaultOpenYear(entriesByYear.map((g) => g.year)));
 
 	function firstBodyLine(body: string | null): string {
 		if (!body) return '';
@@ -102,40 +97,50 @@
 			{/if}
 		</div>
 	{:else}
-		{#each entriesByYear as [year, entries] (year)}
-			<h2 class="year-header">{year}</h2>
-			<ul class="entry-list">
-				{#each entries as entry (entry.id)}
-					<li class="entry-card">
-						<div class="entry-card__main">
-							<a href="/diary/{entry.id}" class="entry-card__link">
-								<div class="entry-card__meta">
-									<span class="entry-card__date">{formatDate(entry.entryDate)}</span>
-									{#if !entry.weatherUnavailable && entry.weatherTemp !== null}
-										<span class="weather-chip">
-											{entry.weatherTemp}°C{#if entry.weatherDesc}
-												· {entry.weatherDesc}{/if}
-										</span>
-									{/if}
+		<!-- Re-create the year groups for each new search so they pick up the
+		     open state again, even if the user collapsed one before searching. -->
+		{#key data.q}
+			{#each entriesByYear as group (group.year)}
+				<!-- While searching, open every year so no match is hidden. -->
+				<YearGroup
+					year={group.year}
+					open={!!data.q || group.year === openYear}
+					summary={group.summary}
+				>
+					<ul class="entry-list">
+						{#each group.items as entry (entry.id)}
+							<li class="entry-card">
+								<div class="entry-card__main">
+									<a href="/diary/{entry.id}" class="entry-card__link">
+										<div class="entry-card__meta">
+											<span class="entry-card__date">{formatDate(entry.entryDate)}</span>
+											{#if !entry.weatherUnavailable && entry.weatherTemp !== null}
+												<span class="weather-chip">
+													{entry.weatherTemp}°C{#if entry.weatherDesc}
+														· {entry.weatherDesc}{/if}
+												</span>
+											{/if}
+										</div>
+										<h3 class="entry-card__title">{entry.title}</h3>
+										{#if firstBodyLine(entry.body)}
+											<p class="entry-card__preview">{firstBodyLine(entry.body)}</p>
+										{/if}
+									</a>
+									<button
+										class="btn btn--ghost btn--sm btn--delete-trigger"
+										type="button"
+										onclick={() => requestDelete(entry.id)}
+										aria-label={`Eintrag „${entry.title}" löschen`}
+									>
+										Löschen
+									</button>
 								</div>
-								<h3 class="entry-card__title">{entry.title}</h3>
-								{#if firstBodyLine(entry.body)}
-									<p class="entry-card__preview">{firstBodyLine(entry.body)}</p>
-								{/if}
-							</a>
-							<button
-								class="btn btn--ghost btn--sm btn--delete-trigger"
-								type="button"
-								onclick={() => requestDelete(entry.id)}
-								aria-label={`Eintrag „${entry.title}" löschen`}
-							>
-								Löschen
-							</button>
-						</div>
-					</li>
-				{/each}
-			</ul>
-		{/each}
+							</li>
+						{/each}
+					</ul>
+				</YearGroup>
+			{/each}
+		{/key}
 	{/if}
 </div>
 
@@ -247,14 +252,6 @@
 		font-size: 0.875rem;
 		color: var(--color-accent, #f59e0b);
 		text-decoration: underline;
-	}
-
-	.year-header {
-		font-size: 1rem;
-		font-weight: 700;
-		color: var(--color-text-muted, #6b7280);
-		margin: 1.25rem 0 0.5rem;
-		letter-spacing: 0.05em;
 	}
 
 	.entry-list {

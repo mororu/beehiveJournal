@@ -15,7 +15,7 @@ export const load: PageServerLoad = ({ url }) => {
 
 	if (hiveIdParam) {
 		hiveId = parseInt(hiveIdParam, 10);
-		if (isNaN(hiveId)) error(400, 'Invalid hiveId filter');
+		if (isNaN(hiveId)) error(400, 'Ungültiger Bienenstock-Filter');
 	}
 
 	const stings = getStingIncidents({ hiveId });
@@ -30,10 +30,10 @@ export const actions: Actions = {
 		const idRaw = data.get('stingId') as string | null;
 		const id = idRaw ? parseInt(idRaw, 10) : NaN;
 
-		if (isNaN(id)) error(400, 'Invalid sting ID');
+		if (isNaN(id)) error(400, 'Ungültige Stich-ID');
 
 		const sting = getStingById(id);
-		if (!sting) error(404, 'Sting incident not found');
+		if (!sting) error(404, 'Stich nicht gefunden');
 
 		deleteStingIncident(id);
 		redirect(302, '/stings');

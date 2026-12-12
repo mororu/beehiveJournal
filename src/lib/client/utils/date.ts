@@ -95,3 +95,42 @@ export const MONTH_NAMES_SHORT_DE = [
 	'Nov',
 	'Dez',
 ] as const;
+
+/**
+ * Return the local calendar year of a Unix epoch (seconds).
+ * Example: 1768219200 → 2026
+ */
+export function getYear(epoch: number): number {
+	return new Date(epoch * 1000).getFullYear();
+}
+
+export interface YearGroup<T> {
+	year: number;
+	items: T[];
+}
+
+/**
+ * Group items by the local calendar year of an epoch (seconds), newest year first.
+ * Items keep their original order inside each year.
+ */
+export function groupByYear<T>(items: T[], getEpoch: (item: T) => number): YearGroup<T>[] {
+	const groups = new Map<number, T[]>();
+	for (const item of items) {
+		const year = getYear(getEpoch(item));
+		const group = groups.get(year);
+		if (group) group.push(item);
+		else groups.set(year, [item]);
+	}
+	return [...groups]
+		.map(([year, groupItems]) => ({ year, items: groupItems }))
+		.sort((a, b) => b.year - a.year);
+}
+
+/**
+ * The year whose group starts expanded: the current year if it has entries,
+ * otherwise the newest year that does. `years` must be sorted newest first.
+ */
+export function defaultOpenYear(years: number[]): number | undefined {
+	const currentYear = getYear(Math.floor(Date.now() / 1000));
+	return years.includes(currentYear) ? currentYear : years[0];
+}

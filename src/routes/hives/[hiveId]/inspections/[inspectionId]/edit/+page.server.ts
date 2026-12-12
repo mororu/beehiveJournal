@@ -22,7 +22,7 @@ type QueenStatus = (typeof VALID_QUEEN_STATUSES)[number];
 export const load: PageServerLoad = ({ params }) => {
 	const hiveId = parseInt(params.hiveId, 10);
 	const inspId = parseInt(params.inspectionId, 10);
-	if (isNaN(hiveId) || isNaN(inspId)) error(404, 'Not found');
+	if (isNaN(hiveId) || isNaN(inspId)) error(404, 'Nicht gefunden');
 
 	const hive = getHiveById(hiveId);
 	if (!hive) error(404, 'Bienenstock nicht gefunden');
@@ -38,7 +38,7 @@ export const actions: Actions = {
 	default: async ({ params, request }) => {
 		const hiveId = parseInt(params.hiveId, 10);
 		const inspId = parseInt(params.inspectionId, 10);
-		if (isNaN(hiveId) || isNaN(inspId)) error(404, 'Not found');
+		if (isNaN(hiveId) || isNaN(inspId)) error(404, 'Nicht gefunden');
 
 		const inspection = getInspectionById(inspId);
 		if (!inspection || inspection.hiveId !== hiveId) error(404, 'Kontrolle nicht gefunden');

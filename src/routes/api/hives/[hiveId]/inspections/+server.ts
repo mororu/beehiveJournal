@@ -24,9 +24,9 @@ type VerhaltenValue = (typeof VALID_VERHALTEN_VALUES)[number];
 
 export const GET: RequestHandler = ({ params, url }) => {
 	const hiveId = parseInt(params.hiveId, 10);
-	if (isNaN(hiveId)) error(400, { message: 'Invalid hive ID' });
+	if (isNaN(hiveId)) error(400, { message: 'Ungültige Bienenstock-ID' });
 
-	if (!getHiveById(hiveId)) error(404, { message: 'Hive not found' });
+	if (!getHiveById(hiveId)) error(404, { message: 'Bienenstock nicht gefunden' });
 
 	const fromParam = url.searchParams.get('from');
 	const toParam = url.searchParams.get('to');
@@ -39,15 +39,15 @@ export const GET: RequestHandler = ({ params, url }) => {
 
 export const POST: RequestHandler = async ({ params, request }) => {
 	const hiveId = parseInt(params.hiveId, 10);
-	if (isNaN(hiveId)) error(400, { message: 'Invalid hive ID' });
+	if (isNaN(hiveId)) error(400, { message: 'Ungültige Bienenstock-ID' });
 
-	if (!getHiveById(hiveId)) error(404, { message: 'Hive not found' });
+	if (!getHiveById(hiveId)) error(404, { message: 'Bienenstock nicht gefunden' });
 
 	let body: unknown;
 	try {
 		body = await request.json();
 	} catch {
-		error(400, { message: 'Invalid JSON body' });
+		error(400, { message: 'Ungültiger JSON-Inhalt' });
 	}
 
 	const b = body as Record<string, unknown>;
@@ -66,12 +66,16 @@ export const POST: RequestHandler = async ({ params, request }) => {
 	// Validate required fields
 	const healthScore = Number(b.healthScore);
 	if (!Number.isInteger(healthScore) || healthScore < 1 || healthScore > 5) {
-		error(400, { message: 'healthScore must be an integer 1–5' });
+		error(400, {
+			message: 'Gesundheitsbewertung (healthScore) muss eine ganze Zahl von 1 bis 5 sein',
+		});
 	}
 
 	const queenStatus = b.queenStatus as string;
 	if (!VALID_QUEEN_STATUSES.includes(queenStatus as QueenStatus)) {
-		error(400, { message: 'queenStatus must be seen, not_seen, or cells_present' });
+		error(400, {
+			message: 'Königinnenstatus (queenStatus) muss seen, not_seen oder cells_present sein',
+		});
 	}
 
 	const fluglochBeobachtung =

@@ -16,29 +16,32 @@ export const POST: RequestHandler = async ({ request }) => {
 	try {
 		body = await request.json();
 	} catch {
-		error(400, { message: 'Invalid JSON' });
+		error(400, { message: 'Ungültiger JSON-Inhalt' });
 	}
 
 	const b = body as Record<string, unknown>;
 
 	if (b.amountKg === undefined || b.amountKg === null || b.amountKg === '') {
-		error(400, { message: 'amountKg is required' });
+		error(400, { message: 'Menge (amountKg) ist erforderlich' });
 	}
 	const amountKg = typeof b.amountKg === 'number' ? b.amountKg : parseFloat(String(b.amountKg));
 	if (isNaN(amountKg) || amountKg <= 0 || amountKg > 9999) {
-		error(400, { message: 'amountKg must be a number between 0.1 and 9999' });
+		error(400, { message: 'Menge (amountKg) muss eine Zahl zwischen 0.1 und 9999 sein' });
 	}
 
 	const harvestedAt =
 		b.harvestedAt !== undefined ? Math.floor(Number(b.harvestedAt)) : Math.floor(Date.now() / 1000);
 	// Guard against Infinity/-Infinity (isNaN alone passes them), non-positive epochs, and years > 2100.
 	if (!Number.isFinite(harvestedAt) || harvestedAt <= 0 || harvestedAt > 4102444800) {
-		error(400, { message: 'harvestedAt must be a valid unix epoch (seconds) before year 2100' });
+		error(400, {
+			message:
+				'Erntedatum (harvestedAt) muss ein gültiger Unix-Zeitstempel in Sekunden vor dem Jahr 2100 sein',
+		});
 	}
 
 	const notes = typeof b.notes === 'string' ? b.notes.trim() || null : null;
 	if (notes !== null && notes.length > 2000) {
-		error(400, { message: 'notes must be 2000 characters or fewer' });
+		error(400, { message: 'Notizen (notes) dürfen höchstens 2000 Zeichen enthalten' });
 	}
 	const clientId = typeof b.clientId === 'string' ? b.clientId || null : null;
 	const lot = formatLot(harvestedAt);

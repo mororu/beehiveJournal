@@ -18,30 +18,32 @@ type QueenStatus = (typeof VALID_QUEEN_STATUSES)[number];
 function parseIds(params: Record<string, string>): { hiveId: number; inspId: number } {
 	const hiveId = parseInt(params.hiveId, 10);
 	const inspId = parseInt(params.inspectionId, 10);
-	if (isNaN(hiveId) || isNaN(inspId)) error(400, { message: 'Invalid ID' });
+	if (isNaN(hiveId) || isNaN(inspId)) error(400, { message: 'Ungültige ID' });
 	return { hiveId, inspId };
 }
 
 export const GET: RequestHandler = ({ params }) => {
 	const { hiveId, inspId } = parseIds(params);
-	if (!getHiveById(hiveId)) error(404, { message: 'Hive not found' });
+	if (!getHiveById(hiveId)) error(404, { message: 'Bienenstock nicht gefunden' });
 	const inspection = getInspectionById(inspId);
-	if (!inspection || inspection.hiveId !== hiveId) error(404, { message: 'Inspection not found' });
+	if (!inspection || inspection.hiveId !== hiveId)
+		error(404, { message: 'Kontrolle nicht gefunden' });
 	return json(inspection);
 };
 
 export const PATCH: RequestHandler = async ({ params, request }) => {
 	const { hiveId, inspId } = parseIds(params);
-	if (!getHiveById(hiveId)) error(404, { message: 'Hive not found' });
+	if (!getHiveById(hiveId)) error(404, { message: 'Bienenstock nicht gefunden' });
 
 	const inspection = getInspectionById(inspId);
-	if (!inspection || inspection.hiveId !== hiveId) error(404, { message: 'Inspection not found' });
+	if (!inspection || inspection.hiveId !== hiveId)
+		error(404, { message: 'Kontrolle nicht gefunden' });
 
 	let body: unknown;
 	try {
 		body = await request.json();
 	} catch {
-		error(400, { message: 'Invalid JSON body' });
+		error(400, { message: 'Ungültiger JSON-Inhalt' });
 	}
 
 	const b = body as Record<string, unknown>;
@@ -50,7 +52,9 @@ export const PATCH: RequestHandler = async ({ params, request }) => {
 	if (b.healthScore !== undefined) {
 		const hs = Number(b.healthScore);
 		if (!Number.isInteger(hs) || hs < 1 || hs > 5) {
-			error(400, { message: 'healthScore must be an integer 1–5' });
+			error(400, {
+				message: 'Gesundheitsbewertung (healthScore) muss eine ganze Zahl von 1 bis 5 sein',
+			});
 		}
 		updates.healthScore = hs;
 	}
@@ -58,7 +62,9 @@ export const PATCH: RequestHandler = async ({ params, request }) => {
 	if (b.queenStatus !== undefined) {
 		const qs = b.queenStatus as string;
 		if (!VALID_QUEEN_STATUSES.includes(qs as QueenStatus)) {
-			error(400, { message: 'queenStatus must be seen, not_seen, or cells_present' });
+			error(400, {
+				message: 'Königinnenstatus (queenStatus) muss seen, not_seen oder cells_present sein',
+			});
 		}
 		updates.queenStatus = qs;
 	}
@@ -77,15 +83,16 @@ export const PATCH: RequestHandler = async ({ params, request }) => {
 	}
 
 	const updated = updateInspection(inspId, updates);
-	if (!updated) error(404, { message: 'Inspection not found' });
+	if (!updated) error(404, { message: 'Kontrolle nicht gefunden' });
 	return json(updated);
 };
 
 export const DELETE: RequestHandler = ({ params }) => {
 	const { hiveId, inspId } = parseIds(params);
-	if (!getHiveById(hiveId)) error(404, { message: 'Hive not found' });
+	if (!getHiveById(hiveId)) error(404, { message: 'Bienenstock nicht gefunden' });
 	const inspection = getInspectionById(inspId);
-	if (!inspection || inspection.hiveId !== hiveId) error(404, { message: 'Inspection not found' });
+	if (!inspection || inspection.hiveId !== hiveId)
+		error(404, { message: 'Kontrolle nicht gefunden' });
 	deleteInspection(inspId);
 	return new Response(null, { status: 204 });
 };
