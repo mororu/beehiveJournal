@@ -177,6 +177,30 @@ export const honeySales = sqliteTable('honey_sales', {
 	updatedAt: integer('updated_at').notNull(), // Unix epoch
 });
 
+// ─── Expense Categories ──────────────────────────────────────────────────────
+// Editable list of expense categories, managed at /settings/categories.
+// Migration 0015 seeds the six initial ones.
+export const expenseCategories = sqliteTable('expense_categories', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	name: text('name').notNull().unique(), // max 60 chars enforced at app layer
+	createdAt: integer('created_at').notNull(), // Unix epoch
+	updatedAt: integer('updated_at').notNull(), // Unix epoch
+});
+
+// ─── Expenses ────────────────────────────────────────────────────────────────
+// Log of beekeeping expenses. Not tied to a hive.
+// A category that is used by an expense cannot be deleted (ON DELETE RESTRICT).
+export const expenses = sqliteTable('expenses', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	spentAt: integer('spent_at').notNull(), // Unix epoch seconds (local noon)
+	priceChf: real('price_chf').notNull(), // > 0, at most 2 decimals, enforced at app layer
+	categoryId: integer('category_id')
+		.notNull()
+		.references(() => expenseCategories.id, { onDelete: 'restrict' }),
+	notes: text('notes'), // nullable, max 2000 chars enforced at app layer
+	createdAt: integer('created_at').notNull(), // Unix epoch
+});
+
 // ─── Diary Entries ───────────────────────────────────────────────────────────
 // Global journal — one row per beekeeping milestone. Not tied to a hive.
 // `entry_date` is Unix epoch seconds at local noon (DST-safe anchor).
@@ -237,3 +261,7 @@ export type HoneySale = typeof honeySales.$inferSelect;
 export type NewHoneySale = typeof honeySales.$inferInsert;
 export type DiaryEntry = typeof diaryEntries.$inferSelect;
 export type NewDiaryEntry = typeof diaryEntries.$inferInsert;
+export type Expense = typeof expenses.$inferSelect;
+export type NewExpense = typeof expenses.$inferInsert;
+export type ExpenseCategory = typeof expenseCategories.$inferSelect;
+export type NewExpenseCategory = typeof expenseCategories.$inferInsert;

@@ -1,60 +1,64 @@
 <script lang="ts">
-	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { PageData, ActionData } from './$types.js';
+	import { refreshAll } from '$app/navigation';
+	import { defaultOpenYear, formatDate, groupByYear } from '#lib/client/utils/date.js';
+	import { formatChf } from '#lib/client/utils/number.js';
+	import YearGroup from '#lib/components/YearGroup.svelte';
+	import type { PageData } from './$types.js';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
+
+	const sumChf = (items: PageData['expenses']) => items.reduce((sum, e) => sum + e.priceChf, 0);
+
+	const totalChf = $derived(sumChf(data.expenses));
+	const expensesByYear = $derived(
+		groupByYear(data.expenses, (e) => e.spentAt).map((group) => {
+			const count = group.items.length;
+			const label = count === 1 ? 'Ausgabe' : 'Ausgaben';
+			return { ...group, summary: `${count} ${label} · ${formatChf(sumChf(group.items))} CHF` };
+		})
+	);
+	const openYear = $derived(defaultOpenYear(expensesByYear.map((g) => g.year)));
 
 	let deleteDialogOpen = $state(false);
-	let containerToDelete = $state<number | null>(null);
+	let expenseToDelete = $state<number | null>(null);
 	let isDeleting = $state(false);
-	let errorBanner = $state<string | null>(form?.error ?? null);
 
 	function requestDelete(id: number) {
-		containerToDelete = id;
+		expenseToDelete = id;
 		deleteDialogOpen = true;
 	}
 
 	function cancelDelete() {
-		containerToDelete = null;
+		expenseToDelete = null;
 		deleteDialogOpen = false;
 	}
 </script>
 
 <svelte:head>
-	<title>Behältergrössen — beehiveJournal</title>
+	<title>Ausgaben — beehiveJournal</title>
 </svelte:head>
 
-<dialog
-	open={deleteDialogOpen || undefined}
-	class="dialog"
-	aria-labelledby="delete-container-title"
->
-	<h2 id="delete-container-title" class="dialog__title">Behältergrösse löschen?</h2>
+<dialog open={deleteDialogOpen || undefined} class="dialog" aria-labelledby="delete-expense-title">
+	<h2 id="delete-expense-title" class="dialog__title">Ausgabe löschen?</h2>
 	<p class="dialog__body">Dies kann nicht rückgängig gemacht werden.</p>
 	<div class="dialog__actions">
 		<button class="btn btn--ghost" type="button" onclick={cancelDelete}>Abbrechen</button>
-		{#if containerToDelete !== null}
+		{#if expenseToDelete !== null}
 			<form
 				method="POST"
 				action="?/delete"
 				use:enhance={() => {
 					isDeleting = true;
-					errorBanner = null;
-					return async ({ result, update }) => {
+					return async ({ update }) => {
 						await update();
+						await refreshAll();
 						isDeleting = false;
 						deleteDialogOpen = false;
-						if (result.type === 'failure') {
-							const failData = result.data as { error?: unknown } | undefined;
-							errorBanner = String(failData?.error ?? 'Löschen fehlgeschlagen');
-							await tick();
-							document.getElementById('delete-error-banner')?.focus();
-						}
 					};
 				}}
 			>
-				<input type="hidden" name="containerId" value={containerToDelete} />
+				<input type="hidden" name="expenseId" value={expenseToDelete} />
 				<button class="btn btn--danger" type="submit" disabled={isDeleting}>
 					{isDeleting ? 'Löschen…' : 'Löschen'}
 				</button>
@@ -64,52 +68,52 @@
 </dialog>
 
 <div class="page">
-	<a href="/honey" class="back-link">← Honig</a>
-
 	<div class="page-header">
-		<h1>Behältergrössen</h1>
-		<a href="/honey/containers/new" class="btn btn--primary">+ Neue Grösse</a>
+		<h1>Ausgaben</h1>
+		<a href="/expenses/new" class="btn btn--primary">+ Neue Ausgabe</a>
 	</div>
 
-	{#if errorBanner}
-		<div id="delete-error-banner" role="alert" tabindex="-1" class="form-error">
-			{errorBanner}
-		</div>
-	{/if}
-
-	{#if data.sizes.length === 0}
+	{#if data.expenses.length === 0}
 		<div class="empty-state">
-			<p>Noch keine Behältergrössen.</p>
-			<a href="/honey/containers/new" class="link">Erste Behältergrösse anlegen</a>
+			<p>Noch keine Ausgaben erfasst.</p>
 		</div>
 	{:else}
-		<ul class="container-list">
-			{#each data.sizes as size (size.id)}
-				<li class="container-card">
-					<div class="container-card__main">
-						<div class="container-card__info">
-							<span class="container-card__name">{size.name}</span>
-							<span class="container-card__size">
-								{size.isVariableWeight ? 'Variables Gewicht' : `${size.sizeG} g`}
-							</span>
-						</div>
-						<div class="container-card__actions">
-							<a class="btn btn--ghost btn--sm" href="/honey/containers/{size.id}/edit">
-								Bearbeiten
-							</a>
-							<button
-								class="btn btn--ghost btn--sm btn--delete-trigger"
-								type="button"
-								onclick={() => requestDelete(size.id)}
-								aria-label="Behältergrösse {size.name} löschen"
-							>
-								Löschen
-							</button>
-						</div>
-					</div>
-				</li>
-			{/each}
-		</ul>
+		<p class="total">
+			<span>Total aller Jahre</span>
+			<strong>{formatChf(totalChf)} CHF</strong>
+		</p>
+		{#each expensesByYear as group (group.year)}
+			<YearGroup year={group.year} open={group.year === openYear} summary={group.summary}>
+				<ul class="expense-list">
+					{#each group.items as expense (expense.id)}
+						<li class="expense-card">
+							<div class="expense-card__header">
+								<span class="expense-card__date">{formatDate(expense.spentAt)}</span>
+							</div>
+							<div class="expense-card__main">
+								<div class="expense-card__info">
+									<span class="expense-card__category">
+										{expense.categoryName}
+									</span>
+									<span class="expense-card__price">{formatChf(expense.priceChf)} CHF</span>
+								</div>
+								<button
+									class="btn btn--ghost btn--sm btn--delete-trigger"
+									type="button"
+									onclick={() => requestDelete(expense.id)}
+									aria-label="Ausgabe vom {formatDate(expense.spentAt)} löschen"
+								>
+									Löschen
+								</button>
+							</div>
+							{#if expense.notes}
+								<p class="expense-card__notes">{expense.notes}</p>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</YearGroup>
+		{/each}
 	{/if}
 </div>
 
@@ -157,18 +161,6 @@
 		margin: 0 auto;
 	}
 
-	.back-link {
-		display: inline-block;
-		font-size: 0.85rem;
-		color: var(--color-text-muted, #6b7280);
-		text-decoration: none;
-		margin-bottom: 0.5rem;
-	}
-
-	.back-link:hover {
-		color: var(--color-text, #1a1a1a);
-	}
-
 	.page-header {
 		display: flex;
 		align-items: center;
@@ -191,21 +183,6 @@
 		margin: 0;
 	}
 
-	.form-error {
-		background: var(--color-error-bg);
-		color: var(--color-error-text);
-		border: 1px solid var(--color-error-border);
-		border-radius: 8px;
-		padding: 0.75rem 1rem;
-		font-size: 0.9rem;
-		margin-bottom: 1.25rem;
-	}
-
-	.form-error:focus {
-		outline: 2px solid var(--color-danger);
-		outline-offset: 2px;
-	}
-
 	.empty-state {
 		padding: 2rem 1rem;
 		text-align: center;
@@ -216,21 +193,29 @@
 	}
 
 	.empty-state p {
-		margin: 0 0 0.5rem;
+		margin: 0;
 	}
 
-	.link {
-		color: var(--color-accent, #f59e0b);
-		text-decoration: none;
-		font-weight: 500;
+	.total {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.875rem 1rem;
+		margin: 0 0 1rem;
+		background: var(--color-surface-alt);
+		border: 1.5px solid var(--color-border);
+		border-radius: 10px;
+		font-size: 0.9rem;
+		color: var(--color-text-muted);
 	}
 
-	.link:hover {
-		color: var(--color-accent-hover, #d97706);
-		text-decoration: underline;
+	.total strong {
+		font-size: 1.15rem;
+		color: var(--color-text);
 	}
 
-	.container-list {
+	.expense-list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
@@ -239,42 +224,61 @@
 		gap: 0.625rem;
 	}
 
-	.container-card {
+	.expense-card {
 		padding: 0.875rem 1rem;
 		background: var(--color-surface, #ffffff);
 		border: 1.5px solid var(--color-border, #e5e7eb);
 		border-radius: 10px;
 	}
 
-	.container-card__main {
+	.expense-card__header {
 		display: flex;
-		align-items: center;
+		gap: 0.75rem;
+		align-items: baseline;
+		margin-bottom: 0.4rem;
+	}
+
+	.expense-card__date {
+		font-size: 0.825rem;
+		font-weight: 600;
+		color: var(--color-text, #1a1a1a);
+	}
+
+	.expense-card__main {
+		display: flex;
+		align-items: flex-start;
 		justify-content: space-between;
 		gap: 0.75rem;
 	}
 
-	.container-card__info {
+	.expense-card__info {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: 0.2rem;
 		min-width: 0;
 	}
 
-	.container-card__name {
+	.expense-card__category {
+		font-size: 0.9rem;
+		color: var(--color-text);
+	}
+
+	.expense-card__price {
 		font-size: 0.95rem;
 		font-weight: 600;
 		color: var(--color-text, #1a1a1a);
 	}
 
-	.container-card__size {
-		font-size: 0.85rem;
+	.expense-card__notes {
+		font-size: 0.825rem;
 		color: var(--color-text-muted, #6b7280);
-	}
-
-	.container-card__actions {
-		display: flex;
-		gap: 0.5rem;
-		flex-shrink: 0;
+		margin: 0.5rem 0 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		line-height: 1.5;
 	}
 
 	.btn {
@@ -313,10 +317,9 @@
 	}
 
 	.btn--sm {
-		height: 36px;
+		height: 44px;
 		font-size: 0.825rem;
 		padding: 0 0.75rem;
-		min-height: 36px;
 	}
 
 	.btn--delete-trigger {

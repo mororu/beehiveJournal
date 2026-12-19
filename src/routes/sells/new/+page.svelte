@@ -67,7 +67,7 @@
 	{#if data.containers.length === 0}
 		<div class="empty-state">
 			<p>Zuerst mindestens eine Behältergrösse anlegen.</p>
-			<a href="/honey/containers/new" class="link">Behältergrösse anlegen</a>
+			<a href="/settings/containers/new" class="link">Behältergrösse anlegen</a>
 		</div>
 	{:else if data.harvests.length === 0}
 		<div class="empty-state">

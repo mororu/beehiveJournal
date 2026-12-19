@@ -176,7 +176,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Mobile-first, 44px touch targets** — all interactive elements (buttons, links
   acting as buttons) must have `min-height: 44px`. Content pages use
   `max-width: 600px; margin: 0 auto`.
-- **Chronological lists are grouped by year** — harvests, sales, stings and the
+- **Chronological lists are grouped by year** — harvests, sales, expenses, stings and the
   diary show one collapsible `<YearGroup>` (`#lib/components/YearGroup.svelte`)
   per year: newest year first, the current year expanded (or the newest year if
   the current one has no entries yet), older years collapsed. Build the groups
@@ -333,7 +333,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
   `oncomplete`).
 - **Offline queue covers inspections and honey harvests only** — these two have
   IndexedDB outbox stores in `src/lib/client/offline/db.ts` and are replayed by
-  `sync.ts`. Everything else (stings, sales, diary, todos, hives) needs a connection.
+  `sync.ts`. Everything else (stings, sales, expenses, diary, todos, hives) needs a connection.
 - **`clientId` deduplication** — `inspections`, `sting_incidents` and
   `honey_harvests` have a `UNIQUE INDEX` on `client_id`. Server insert uses
   `.onConflictDoNothing()`. Client generates `crypto.randomUUID()` once on form
@@ -364,6 +364,8 @@ _This file contains critical rules and patterns that AI agents must follow when 
   checkout; pointing at it breaks the Docker build.
 
 **Edge Cases:**
+- **Used expense categories cannot be deleted** — `expenses.category_id` is `RESTRICT`;
+  `/settings/categories` refuses with a message. Renaming applies to existing expenses.
 - **Hive number uniqueness is among active hives only** — archived hives may
   share a number with an active hive. The uniqueness check uses
   `activeHiveWithNumberExists()` which filters by `is_active = true`.

@@ -18,12 +18,6 @@
 				<span class="tile__desc">Verkaufsprotokoll</span>
 			</a>
 		</li>
-		<li>
-			<a class="tile" href="/honey/containers">
-				<span class="tile__title">Behältergrössen</span>
-				<span class="tile__desc">Behältertypen verwalten</span>
-			</a>
-		</li>
 	</ul>
 </div>
 
@@ -51,7 +45,7 @@
 
 	@media (min-width: 641px) {
 		.tiles {
-			grid-template-columns: repeat(3, 1fr);
+			grid-template-columns: repeat(2, 1fr);
 		}
 	}
 

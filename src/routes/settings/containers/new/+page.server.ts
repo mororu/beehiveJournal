@@ -1,4 +1,4 @@
-// src/routes/honey/containers/new/+page.server.ts
+// src/routes/settings/containers/new/+page.server.ts
 
 import { fail, redirect } from '@sveltejs/kit';
 import { createContainerSize } from '#lib/server/db/queries/containerSizes.js';
@@ -43,6 +43,6 @@ export const actions: Actions = {
 		}
 
 		createContainerSize({ name, sizeG, isVariableWeight });
-		redirect(302, '/honey/containers');
+		redirect(302, '/settings/containers');
 	},
 };

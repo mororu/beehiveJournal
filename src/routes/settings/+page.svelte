@@ -49,104 +49,126 @@
 		<span class="account-card__value">{data.username}</span>
 	</div>
 
-	<h2 class="section-title">Darstellung</h2>
+	<h2 class="section-title">Verwaltung</h2>
 
-	<div class="theme-choice" role="radiogroup" aria-label="Farbschema">
-		{#each themeOptions as opt (opt.value)}
-			<button
-				type="button"
-				role="radio"
-				aria-checked={themePref === opt.value}
-				class="theme-choice__option"
-				class:theme-choice__option--active={themePref === opt.value}
-				onclick={() => chooseTheme(opt.value)}
-			>
-				{opt.label}
-			</button>
-		{/each}
-	</div>
-	<p class="theme-hint">„System“ folgt der Einstellung Ihres Geräts.</p>
+	<ul class="settings-links">
+		<li>
+			<a href="/settings/containers" class="settings-link">
+				<span>Behältergrössen</span>
+				<span aria-hidden="true">→</span>
+			</a>
+		</li>
+		<li>
+			<a href="/settings/categories" class="settings-link">
+				<span>Ausgaben-Kategorien</span>
+				<span aria-hidden="true">→</span>
+			</a>
+		</li>
+	</ul>
 
-	<h2 class="section-title">Passwort ändern</h2>
+	<!-- Opened by a form response too, so a password message is visible without JavaScript -->
+	<details class="system" open={Boolean(form)}>
+		<summary class="system__summary">Systemeinstellungen</summary>
 
-	<form
-		bind:this={formEl}
-		method="POST"
-		action="?/changePassword"
-		use:enhance={() => {
-			isSubmitting = true;
-			return async ({ update, result }) => {
-				await update({ reset: false });
-				isSubmitting = false;
-				if (result.type === 'success') {
-					formEl?.reset();
-				}
-			};
-		}}
-	>
-		{#if form?.error}
-			<div class="form-error" role="alert">{form.error}</div>
-		{/if}
+		<h3 class="section-title">Darstellung</h3>
 
-		{#if form?.success}
-			<div class="form-success" role="status">Passwort wurde erfolgreich geändert.</div>
-		{/if}
-
-		<div class="field">
-			<label class="field-label" for="currentPassword">Aktuelles Passwort</label>
-			<input
-				class="field-input"
-				type="password"
-				id="currentPassword"
-				name="currentPassword"
-				autocomplete="current-password"
-				required
-				disabled={isSubmitting}
-			/>
+		<div class="theme-choice" role="radiogroup" aria-label="Farbschema">
+			{#each themeOptions as opt (opt.value)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={themePref === opt.value}
+					class="theme-choice__option"
+					class:theme-choice__option--active={themePref === opt.value}
+					onclick={() => chooseTheme(opt.value)}
+				>
+					{opt.label}
+				</button>
+			{/each}
 		</div>
+		<p class="theme-hint">„System“ folgt der Einstellung Ihres Geräts.</p>
 
-		<div class="field">
-			<label class="field-label" for="newPassword">
-				Neues Passwort <span class="field-hint">(mind. 8 Zeichen)</span>
-			</label>
-			<input
-				class="field-input"
-				type="password"
-				id="newPassword"
-				name="newPassword"
-				autocomplete="new-password"
-				minlength="8"
-				required
-				disabled={isSubmitting}
-			/>
-		</div>
+		<h3 class="section-title">Passwort ändern</h3>
 
-		<div class="field">
-			<label class="field-label" for="confirmPassword">Neues Passwort bestätigen</label>
-			<input
-				class="field-input"
-				type="password"
-				id="confirmPassword"
-				name="confirmPassword"
-				autocomplete="new-password"
-				minlength="8"
-				required
-				disabled={isSubmitting}
-			/>
-		</div>
+		<form
+			bind:this={formEl}
+			method="POST"
+			action="?/changePassword"
+			use:enhance={() => {
+				isSubmitting = true;
+				return async ({ update, result }) => {
+					await update({ reset: false });
+					isSubmitting = false;
+					if (result.type === 'success') {
+						formEl?.reset();
+					}
+				};
+			}}
+		>
+			{#if form?.error}
+				<div class="form-error" role="alert">{form.error}</div>
+			{/if}
 
-		<div class="form-actions">
-			<button class="btn btn--primary" type="submit" disabled={isSubmitting}>
-				{isSubmitting ? 'Speichern…' : 'Passwort ändern'}
-			</button>
-		</div>
-	</form>
+			{#if form?.success}
+				<div class="form-success" role="status">Passwort wurde erfolgreich geändert.</div>
+			{/if}
 
-	<p class="hint-text">
-		Passwort vergessen? Es gibt keine Selbstbedienungs-Zurücksetzung, da keine E-Mail-Adresse
-		gespeichert wird. Das Passwort kann nur direkt auf dem Server zurückgesetzt werden:
-		<code>npm run reset-password -- &lt;benutzername&gt; &lt;neues-passwort&gt;</code>
-	</p>
+			<div class="field">
+				<label class="field-label" for="currentPassword">Aktuelles Passwort</label>
+				<input
+					class="field-input"
+					type="password"
+					id="currentPassword"
+					name="currentPassword"
+					autocomplete="current-password"
+					required
+					disabled={isSubmitting}
+				/>
+			</div>
+
+			<div class="field">
+				<label class="field-label" for="newPassword">
+					Neues Passwort <span class="field-hint">(mind. 8 Zeichen)</span>
+				</label>
+				<input
+					class="field-input"
+					type="password"
+					id="newPassword"
+					name="newPassword"
+					autocomplete="new-password"
+					minlength="8"
+					required
+					disabled={isSubmitting}
+				/>
+			</div>
+
+			<div class="field">
+				<label class="field-label" for="confirmPassword">Neues Passwort bestätigen</label>
+				<input
+					class="field-input"
+					type="password"
+					id="confirmPassword"
+					name="confirmPassword"
+					autocomplete="new-password"
+					minlength="8"
+					required
+					disabled={isSubmitting}
+				/>
+			</div>
+
+			<div class="form-actions">
+				<button class="btn btn--primary" type="submit" disabled={isSubmitting}>
+					{isSubmitting ? 'Speichern…' : 'Passwort ändern'}
+				</button>
+			</div>
+		</form>
+
+		<p class="hint-text">
+			Passwort vergessen? Es gibt keine Selbstbedienungs-Zurücksetzung, da keine E-Mail-Adresse
+			gespeichert wird. Das Passwort kann nur direkt auf dem Server zurückgesetzt werden:
+			<code>npm run reset-password -- &lt;benutzername&gt; &lt;neues-passwort&gt;</code>
+		</p>
+	</details>
 </div>
 
 <style>
@@ -247,6 +269,67 @@
 		margin: 0.5rem 0 1.75rem;
 		font-size: 0.8rem;
 		color: var(--color-text-muted);
+	}
+
+	.settings-links {
+		list-style: none;
+		margin: 0 0 1.5rem;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+	}
+
+	.system__summary {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 48px;
+		margin-bottom: 0.75rem;
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--color-text);
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+	}
+
+	.system__summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.system__summary::before {
+		content: '▸';
+		font-size: 0.9rem;
+		color: var(--color-text-muted);
+		transition: transform 0.15s ease;
+	}
+
+	.system[open] > .system__summary::before {
+		transform: rotate(90deg);
+	}
+
+	.system .section-title {
+		font-size: 0.95rem;
+	}
+
+	.settings-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 48px;
+		padding: 0 1rem;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--color-text);
+		text-decoration: none;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: 10px;
+	}
+
+	.settings-link:hover {
+		background: var(--color-hover);
 	}
 
 	.section-title {
