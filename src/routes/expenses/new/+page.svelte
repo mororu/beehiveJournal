@@ -1,33 +1,40 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
+	import { toDateInput } from '#lib/client/utils/date.js';
 	import type { ActionData, PageData } from './$types.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	let name = $state(form?.name ?? data.container.name);
-	let sizeG = $state(
-		form?.sizeGRaw ?? (data.container.isVariableWeight ? '' : String(data.container.sizeG))
-	);
-	let isVariableWeight = $state<boolean>(form?.isVariableWeight ?? data.container.isVariableWeight);
+	const todayIso = toDateInput(Math.floor(Date.now() / 1000));
+
+	let priceChf = $state<string>(form?.priceChfRaw ?? '');
+	let spentAt = $state<string>(form?.spentAtRaw ?? todayIso);
+	let categoryId = $state<string>(form?.categoryIdRaw ?? '');
+	let notes = $state<string>(form?.notes ?? '');
 	let isSubmitting = $state(false);
 </script>
 
 <svelte:head>
-	<title>Behältergrösse bearbeiten — beehiveJournal</title>
+	<title>Neue Ausgabe — beehiveJournal</title>
 </svelte:head>
 
 <div class="form-page">
 	<div class="form-page__header">
-		<a href="/honey/containers" class="back-link">← Behältergrössen</a>
-		<h1>Behältergrösse bearbeiten</h1>
+		<a href="/expenses" class="back-link">← Ausgaben</a>
+		<h1>Ausgabe erfassen</h1>
 	</div>
 
 	<form
 		method="POST"
 		use:enhance={() => {
 			isSubmitting = true;
-			return async ({ update }) => {
-				await update();
+			return async ({ result, update }) => {
+				if (result.type === 'redirect') {
+					await refreshAll();
+				}
+				// Keep the entered values when the server rejects them
+				await update({ reset: false });
 				isSubmitting = false;
 			};
 		}}
@@ -37,66 +44,79 @@
 		{/if}
 
 		<div class="field">
-			<label class="field-label" for="name">
-				Name <span class="required" aria-hidden="true">*</span>
+			<label class="field-label" for="priceChf">
+				Preis (CHF) <span class="required" aria-hidden="true">*</span>
 			</label>
 			<input
 				class="field-input"
 				type="text"
-				id="name"
-				name="name"
-				maxlength="60"
-				bind:value={name}
+				id="priceChf"
+				name="priceChf"
+				inputmode="decimal"
+				pattern={'[0-9]+([.,][0-9]{1,2})?'}
+				title="Betrag mit höchstens zwei Nachkommastellen, z.B. 12.50"
+				placeholder="z.B. 12.50"
+				bind:value={priceChf}
 				required
 				disabled={isSubmitting}
 			/>
 		</div>
 
-		<div class="field field--checkbox">
-			<label class="checkbox-label">
-				<input
-					type="checkbox"
-					name="isVariableWeight"
-					bind:checked={isVariableWeight}
-					disabled={isSubmitting || data.isReferenced}
-				/>
-				<span>Variables Gewicht (z.B. Wabenhonig)</span>
+		<div class="field">
+			<label class="field-label" for="spentAt">
+				Datum <span class="required" aria-hidden="true">*</span>
 			</label>
-			{#if data.isReferenced}
-				<!-- Disabled checkboxes are not submitted — mirror the value so the server sees it. -->
-				{#if isVariableWeight}<input type="hidden" name="isVariableWeight" value="on" />{/if}
-				<span class="field-hint">
-					Kann nicht geändert werden, da Verkäufe diesen Behälter verwenden.
-				</span>
-			{:else}
-				<span class="field-hint">Das Gewicht wird bei jedem Verkauf in Gramm erfasst.</span>
-			{/if}
+			<input
+				class="field-input"
+				type="date"
+				id="spentAt"
+				name="spentAt"
+				min="2000-01-01"
+				max={todayIso}
+				bind:value={spentAt}
+				required
+				disabled={isSubmitting}
+			/>
 		</div>
 
-		{#if !isVariableWeight}
-			<div class="field">
-				<label class="field-label" for="sizeG">
-					Grösse (g) <span class="required" aria-hidden="true">*</span>
-				</label>
-				<input
-					class="field-input"
-					type="number"
-					id="sizeG"
-					name="sizeG"
-					min="1"
-					max="5000"
-					step="1"
-					bind:value={sizeG}
-					required
-					disabled={isSubmitting}
-				/>
-			</div>
-		{/if}
+		<div class="field">
+			<label class="field-label" for="categoryId">
+				Kategorie <span class="required" aria-hidden="true">*</span>
+			</label>
+			<select
+				class="field-input"
+				id="categoryId"
+				name="categoryId"
+				bind:value={categoryId}
+				required
+				disabled={isSubmitting}
+			>
+				<option value="" disabled>Kategorie wählen…</option>
+				{#each data.categories as c (c.id)}
+					<option value={String(c.id)}>{c.name}</option>
+				{/each}
+			</select>
+			<a href="/settings/categories" class="manage-link">Kategorien bearbeiten</a>
+		</div>
+
+		<div class="field">
+			<label class="field-label" for="notes">
+				Bemerkung <span class="field-hint">(optional)</span>
+			</label>
+			<textarea
+				class="field-input field-input--textarea"
+				id="notes"
+				name="notes"
+				rows="3"
+				maxlength="2000"
+				bind:value={notes}
+				disabled={isSubmitting}></textarea>
+		</div>
 
 		<div class="form-actions">
-			<a href="/honey/containers" class="btn btn--ghost">Abbrechen</a>
+			<a href="/expenses" class="btn btn--ghost">Abbrechen</a>
 			<button class="btn btn--primary" type="submit" disabled={isSubmitting}>
-				{isSubmitting ? 'Speichern…' : 'Änderungen speichern'}
+				{isSubmitting ? 'Speichern…' : 'Ausgabe erfassen'}
 			</button>
 		</div>
 	</form>
@@ -153,6 +173,12 @@
 		margin-bottom: 0.375rem;
 	}
 
+	.field-hint {
+		font-size: 0.8rem;
+		font-weight: 400;
+		color: var(--color-text-muted, #6b7280);
+	}
+
 	.required {
 		color: var(--color-error-text);
 	}
@@ -181,31 +207,21 @@
 		cursor: not-allowed;
 	}
 
-	.field--checkbox {
-		margin-bottom: 1.25rem;
+	.field-input--textarea {
+		height: auto;
+		padding: 0.75rem 0.875rem;
+		resize: vertical;
+		field-sizing: content;
+		min-height: 80px;
+		max-height: 200px;
 	}
 
-	.checkbox-label {
-		display: flex;
+	.manage-link {
+		display: inline-flex;
 		align-items: center;
-		gap: 0.625rem;
 		min-height: 44px;
-		font-size: 0.95rem;
-		color: var(--color-text, #1a1a1a);
-		cursor: pointer;
-	}
-
-	.checkbox-label input {
-		width: 20px;
-		height: 20px;
-		accent-color: var(--color-accent, #f59e0b);
-	}
-
-	.field-hint {
-		display: block;
-		font-size: 0.8rem;
-		color: var(--color-text-muted, #6b7280);
-		margin-top: 0.25rem;
+		font-size: 0.85rem;
+		color: var(--color-text-muted);
 	}
 
 	.form-actions {

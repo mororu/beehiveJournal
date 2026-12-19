@@ -1,4 +1,4 @@
-// src/routes/honey/containers/+page.server.ts
+// src/routes/settings/containers/+page.server.ts
 
 import { error, fail, redirect } from '@sveltejs/kit';
 import { deleteContainerSize, getContainerSizes } from '#lib/server/db/queries/containerSizes.js';
@@ -21,6 +21,6 @@ export const actions: Actions = {
 				error: 'Behältergrösse wird von Verkäufen verwendet und kann nicht gelöscht werden.',
 			});
 		}
-		redirect(302, '/honey/containers');
+		redirect(302, '/settings/containers');
 	},
 };

@@ -5,8 +5,8 @@ Guidance for Claude Code when working in this repository.
 ## Project
 
 **beehiveJournal** — a self-hosted PWA for a hobby beekeeper (single user, Manuel): hives,
-inspections (with photos + weather), todos, honey harvests, honey sales, diary, sting log, and
-statistics. Production runs at `beeard.ch` (Infomaniak VPS, Docker Compose).
+inspections (with photos + weather), todos, honey harvests, honey sales, expenses, diary, sting log, and
+statistics. Container sizes and expense categories are managed under `/settings`. Production runs at `beeard.ch` (Infomaniak VPS, Docker Compose).
 
 **The UI is German.** All user-facing text (labels, buttons, errors, empty states, titles) must be
 German. Code, comments, and commits are English.
@@ -64,7 +64,7 @@ docs/runbook.md                    # deploy / update / restore procedures
 - **No Drizzle in routes.** Routes call helpers in `#lib/server/db/queries/*.ts`.
 - **DB helpers are synchronous** (better-sqlite3). Never make them `async`.
 - **Timestamps are Unix epoch _seconds_** — `Math.floor(Date.now() / 1000)`. Date-only fields
-  (harvests, sales, diary) are stored as local noon of the chosen day.
+  (harvests, sales, expenses, diary) are stored as local noon of the chosen day.
 - **Imports of local TS files use the `.js` extension**; use `#lib/...` for anything in `src/lib`
   (SvelteKit 3 removed `$lib`; `#lib` is declared in `package.json` `"imports"`).
 - **Svelte 5 runes only** — `$props()`, `$state()`, `$derived()`, `$effect()`. No `export let`,

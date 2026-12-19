@@ -1,4 +1,4 @@
-// src/routes/honey/containers/[containerId]/edit/+page.server.ts
+// src/routes/settings/containers/[containerId]/edit/+page.server.ts
 
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
@@ -70,6 +70,6 @@ export const actions: Actions = {
 		}
 
 		updateContainerSize(id, { name, sizeG, isVariableWeight });
-		redirect(302, '/honey/containers');
+		redirect(302, '/settings/containers');
 	},
 };

@@ -14,7 +14,7 @@
 
 <div class="form-page">
 	<div class="form-page__header">
-		<a href="/honey/containers" class="back-link">← Behältergrössen</a>
+		<a href="/settings/containers" class="back-link">← Behältergrössen</a>
 		<h1>Behältergrösse anlegen</h1>
 	</div>
 
@@ -83,7 +83,7 @@
 		{/if}
 
 		<div class="form-actions">
-			<a href="/honey/containers" class="btn btn--ghost">Abbrechen</a>
+			<a href="/settings/containers" class="btn btn--ghost">Abbrechen</a>
 			<button class="btn btn--primary" type="submit" disabled={isSubmitting}>
 				{isSubmitting ? 'Speichern…' : 'Anlegen'}
 			</button>

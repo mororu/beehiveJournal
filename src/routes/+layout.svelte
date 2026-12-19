@@ -104,6 +104,7 @@
 			<a href="/stings" class="nav-link">Stiche</a>
 			<a href="/todos" class="nav-link">Aufgaben</a>
 			<a href="/honey" class="nav-link">Honig</a>
+			<a href="/expenses" class="nav-link">Ausgaben</a>
 			<a href="/diary" class="nav-link">Tagebuch</a>
 			<a href="/stats" class="nav-link">Statistik</a>
 			<!-- Story 7.4 AC6: shows count of pending offline entries -->
@@ -137,6 +138,7 @@
 			<a href="/stings" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Stiche</a>
 			<a href="/todos" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Aufgaben</a>
 			<a href="/honey" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Honig</a>
+			<a href="/expenses" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Ausgaben</a>
 			<a href="/diary" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Tagebuch</a>
 			<a href="/stats" class="mobile-nav-link" onclick={() => (menuOpen = false)}>Statistik</a>
 			<a href="/settings" class="mobile-nav-link" onclick={() => (menuOpen = false)}>
@@ -288,7 +290,7 @@
 		min-height: 44px;
 	}
 
-	@media (max-width: 640px) {
+	@media (max-width: 900px) {
 		.nav-links,
 		.nav-right {
 			display: none;
@@ -344,7 +346,7 @@
 		border-radius: 4px;
 	}
 
-	@media (min-width: 641px) {
+	@media (min-width: 901px) {
 		.mobile-menu {
 			display: none;
 		}
