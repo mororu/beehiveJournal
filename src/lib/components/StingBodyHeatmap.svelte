@@ -1,8 +1,8 @@
 <script lang="ts">
 	import {
-		BODY_ZONES,
-		BODY_ZONE_TEXT_LABELS,
 		BODY_MAP_VIEWBOX,
+		BODY_VIEWS,
+		BODY_ZONES,
 		splitCountsByZone,
 	} from '#lib/client/utils/bodyZones.js';
 	// import type is mandatory: a value import of #lib/server/* hard-fails on the client
@@ -14,7 +14,9 @@
 
 	let { byLocation }: Props = $props();
 
-	// perZone is keyed by zone id, so the text labels (also keyed by id) can look counts up
+	const labelById = new Map(BODY_ZONES.map((z) => [z.id, z.label]));
+
+	// perZone is keyed by zone id, so every shape of a zone (front and back) shares its count
 	const split = $derived(splitCountsByZone(byLocation));
 	const perZone = $derived(split.perZone);
 	const unmatched = $derived(split.unmatched);
@@ -23,8 +25,6 @@
 	const ZERO_FILL = 'var(--color-zone-empty)';
 	/** Amber ramp, lightest → darkest. Sliced from the end when fewer steps survive. */
 	const RAMP = ['#fef3c7', '#fcd34d', '#f59e0b', '#d97706'];
-	/** Fills dark enough that a text label on top must switch to white. */
-	const DARK_FILLS = ['#f59e0b', '#d97706'];
 
 	const max = $derived(perZone.size === 0 ? 0 : Math.max(...perZone.values()));
 
@@ -74,53 +74,31 @@
 	</div>
 {:else}
 	<div class="heatmap">
-		<svg
-			viewBox={BODY_MAP_VIEWBOX}
-			class="svg"
-			role="img"
-			aria-label="Körperkarte — Stiche nach Körperstelle"
-		>
-			{#each BODY_ZONES as zone (zone.id)}
-				{@const count = perZone.get(zone.id) ?? 0}
-				{#if zone.shape === 'circle'}
-					<circle cx={zone.cx} cy={zone.cy} r={zone.r} class="zone" style:fill={fillFor(count)}>
-						<title>{zone.label}: {plural(count)}</title>
-					</circle>
-				{:else}
-					<rect
-						x={zone.x}
-						y={zone.y}
-						width={zone.width}
-						height={zone.height}
-						rx={zone.rx}
-						class="zone"
-						style:fill={fillFor(count)}
+		<div class="figures">
+			{#each BODY_VIEWS as view (view.id)}
+				<figure class="figure">
+					<svg
+						viewBox={BODY_MAP_VIEWBOX}
+						class="svg"
+						role="img"
+						aria-label="Körperkarte ({view.label}) — Stiche nach Körperstelle"
 					>
-						<title>{zone.label}: {plural(count)}</title>
-					</rect>
-				{/if}
+						{#each view.shapes as shape (shape.id)}
+							{@const count = perZone.get(shape.id) ?? 0}
+							<path d={shape.d} class="zone" style:fill={fillFor(count)}>
+								<title>{labelById.get(shape.id)}: {plural(count)}</title>
+							</path>
+						{/each}
+						<g class="details">
+							{#each view.details as d (d)}
+								<path {d}></path>
+							{/each}
+						</g>
+					</svg>
+					<figcaption>{view.label}</figcaption>
+				</figure>
 			{/each}
-
-			<!-- Text labels inside zones (non-interactive) -->
-			{#each BODY_ZONE_TEXT_LABELS as lbl (lbl.id)}
-				{@const fill = fillFor(perZone.get(lbl.id) ?? 0)}
-				{@const onDark = DARK_FILLS.includes(fill)}
-				{@const onRamp = fill !== ZERO_FILL && !onDark}
-				<text
-					x={lbl.x}
-					y={lbl.y}
-					class="zone-label"
-					class:zone-label--on-dark={onDark}
-					class:zone-label--on-ramp={onRamp}
-					text-anchor="middle"
-					dominant-baseline="middle"
-					transform={lbl.rotate ? `rotate(${lbl.rotate}, ${lbl.x}, ${lbl.y})` : undefined}
-					pointer-events="none"
-				>
-					{lbl.text}
-				</text>
-			{/each}
-		</svg>
+		</div>
 
 		{#if steps.length > 0}
 			<ul class="legend">
@@ -156,33 +134,43 @@
 		gap: 0.75rem;
 	}
 
-	.svg {
+	.figures {
+		display: flex;
+		justify-content: center;
+		gap: 0.5rem;
 		width: 100%;
+	}
+
+	.figure {
+		flex: 1;
 		max-width: 200px;
+		margin: 0;
+		text-align: center;
+		font-size: 0.75rem;
+		color: var(--color-text-muted);
+	}
+
+	.svg {
+		display: block;
+		width: 100%;
 		height: auto;
 	}
 
 	.zone {
-		stroke: var(--color-border, #d1d5db);
-		stroke-width: 1.5;
+		stroke: var(--color-border-strong);
+		stroke-width: 1;
+		stroke-linejoin: round;
 		cursor: default;
 	}
 
-	.zone-label {
-		font-size: 7px;
-		font-family: inherit;
-		fill: var(--color-text-muted, #6b7280);
-		user-select: none;
-	}
-
-	.zone-label--on-dark {
-		fill: #ffffff;
-		font-weight: 600;
-	}
-
-	/* The light ramp shades are the same in both themes, so their label stays dark */
-	.zone-label--on-ramp {
-		fill: #3b2a14;
+	.details {
+		fill: none;
+		stroke: var(--color-text-muted);
+		stroke-width: 0.9;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		opacity: 0.55;
+		pointer-events: none;
 	}
 
 	.legend {
