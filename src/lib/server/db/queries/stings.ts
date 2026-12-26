@@ -7,6 +7,7 @@ import { db } from '../index.js';
 import { stingIncidents, hives } from '../schema.js';
 import type { StingIncident, NewStingIncident, Hive } from '../schema.js';
 import { monthKey, yearOf, monthRange } from '../../statsBuckets.js';
+import { normalizeBodyLocation } from '#lib/client/utils/bodyZones.js';
 
 // ─── Extended type ────────────────────────────────────────────────────────────
 
@@ -38,11 +39,12 @@ export function getStingIncidents(opts?: { hiveId?: number }): StingWithHive[] {
 		.leftJoin(hives, eq(stingIncidents.hiveId, hives.id))
 		.orderBy(desc(stingIncidents.stungAt));
 
-	if (opts?.hiveId !== undefined) {
-		return query.where(eq(stingIncidents.hiveId, opts.hiveId)).all() as StingWithHive[];
-	}
+	const rows: StingWithHive[] =
+		opts?.hiveId !== undefined
+			? query.where(eq(stingIncidents.hiveId, opts.hiveId)).all()
+			: query.all();
 
-	return query.all() as StingWithHive[];
+	return rows.map((row) => ({ ...row, bodyLocation: normalizeBodyLocation(row.bodyLocation) }));
 }
 
 /**
@@ -173,7 +175,9 @@ export function getStingStats(opts: { year: number | null }): StingStats {
 	for (const row of inPeriod) {
 		const key = monthKey(row.stungAt);
 		monthCounts.set(key, (monthCounts.get(key) ?? 0) + 1);
-		locationCounts.set(row.bodyLocation, (locationCounts.get(row.bodyLocation) ?? 0) + 1);
+		// Normalized here so both spellings count as one location, also for topLocation
+		const location = normalizeBodyLocation(row.bodyLocation);
+		locationCounts.set(location, (locationCounts.get(location) ?? 0) + 1);
 	}
 
 	// "YYYY-MM" sorts correctly as a plain string
