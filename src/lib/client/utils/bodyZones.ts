@@ -232,6 +232,14 @@ export const BODY_VIEWS: BodyView[] = [
 ];
 
 /**
+ * Maps the former ß spelling of a stored label to the current one. Stings logged
+ * before the UI switched to Swiss spelling are stored as "Linker Fuß"/"Rechter Fuß".
+ */
+export function normalizeBodyLocation(label: string): string {
+	return label.replaceAll('ß', 'ss');
+}
+
+/**
  * Maps raw body_location counts onto zone ids, keeping anything that matches no
  * zone label in a separate list. body_location is free text on the write paths,
  * so an exact label match is not guaranteed.
